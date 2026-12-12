@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fitts & Hick's Sport Science Pro | 피츠 & 힉의 법칙 통합 분석 시스템</title>
+  <style>
+    /* =============================================================
+       1. 핵심 다크 네이비 & 민트 시각 테마 설정 (Theme Variables)
+       ============================================================= */
+    :root {
+      --bg-dark: #0b1329;
+      --bg-card: #131c35;
+      --bg-input: #1a2647;
+      --border-color: #23355a;
+      --border-highlight: #00f5d4;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --mint: #00f5d4;
+      --mint-dark: #00c4aa;
+      --mint-glow: rgba(0, 245, 212, 0.2);
+      --cyan: #00bbf9;
+      --blue-accent: #3b82f6;
+      --danger: #ff4d6d;
+      --warning: #ffd166;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: var(--font-family);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 상단 헤더 & 네비게이션 */
+    header {
+      background: linear-gradient(180deg, #101935 0%, #0b1329 100%);
+      border-bottom: 1px solid var(--border-color);
+      padding: 1.25rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(135deg, var(--mint) 0%, var(--cyan) 100%);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--bg-dark);
+      font-weight: 900;
+      font-size: 1.25rem;
+      box-shadow: 0 0 15px var(--mint-glow);
+    }
+
+    .brand-text h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, #ffffff 0%, var(--mint) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-text p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .badge-tag {
+      background: rgba(0, 245, 212, 0.1);
+      color: var(--mint);
+      border: 1px solid rgba(0, 245, 212, 0.3);
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    /* 탭 바 */
+    .tab-nav {
+      display: flex;
+      background: rgba(19, 28, 53, 0.8);
+      padding: 0.35rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      gap: 0.25rem;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 0.6rem 1.1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .tab-btn.active {
+      background: var(--mint);
+      color: var(--bg-dark);
+      box-shadow: 0 2px 10px var(--mint-glow);
+    }
+
+    /* 메인 컨테이너 */
+    main {
+      flex: 1;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.3s ease-in-out;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 그리드 시스템 */
+    .grid-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    /* 모바일 반응형 최적화 */
+    @media (max-width: 900px) {
+      .grid-2col { grid-template-columns: 1fr; }
+      header { padding: 1rem; }
+      .header-container { flex-direction: column; align-items: flex-start; gap: 0.8rem; }
+      .tab-nav { width: 100%; overflow-x: auto; }
+      .tab-btn { padding: 0.5rem 0.8rem; font-size: 0.8rem; white-space: nowrap; }
+      main { padding: 1rem 0.5rem; }
+      .card { padding: 1rem; }
+    }
+
+    /* 카드 스타일 */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.5rem;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .card-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    /* 폼 및 슬라이더 */
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .form-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 0.5rem;
+    }
+
+    .form-label .unit {
+      font-size: 0.78rem;
+      color: var(--mint);
+      font-weight: 500;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    input[type="number"] {
+      width: 100px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--mint);
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 0.55rem 0.75rem;
+      border-radius: var(--radius-sm);
+      text-align: right;
+      outline: none;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--mint);
+      height: 6px;
+      background: var(--bg-input);
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    .btn-preset-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 0.65rem 0.85rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      width: 100%;
+    }
+
+    .btn-preset-card:hover {
+      background: rgba(0, 245, 212, 0.08);
+      border-color: var(--mint);
+    }
+
+    /* 수식 및 수치 카드 */
+    .metric-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .metric-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: var(--mint);
+    }
+
+    .metric-card.accent-cyan::before { background: var(--cyan); }
+    .metric-card.accent-yellow::before { background: var(--warning); }
+
+    .metric-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .metric-value {
+      font-size: 1.85rem;
+      font-weight: 900;
+      color: var(--text-main);
+      margin: 0.4rem 0;
+    }
+
+    .metric-value .unit-small {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--mint);
+      margin-left: 0.2rem;
+    }
+
+    /* 캔버스 상자 */
+    .visualizer-box {
+      background: #090e1d;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 0.75rem;
+      position: relative;
+      margin-top: 1rem;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* 버튼 스타일 */
+    .btn-primary {
+      background: linear-gradient(135deg, var(--mint) 0%, var(--mint-dark) 100%);
+      color: var(--bg-dark);
+      border: none;
+      padding: 0.65rem 1.25rem;
+      border-radius: var(--radius-md);
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      box-shadow: 0 4px 15px var(--mint-glow);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      padding: 0.65rem 1.25rem;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .btn-danger {
+      background: rgba(255, 77, 109, 0.15);
+      color: var(--danger);
+      border: 1px solid var(--danger);
+      padding: 0.45rem 0.85rem;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    /* 반응 스테이지 */
+    .tap-stage {
+      width: 100%;
+      min-height: 320px;
+      background: #060a14;
+      border: 2px dashed var(--border-color);
+      border-radius: var(--radius-lg);
+      position: relative;
+      user-select: none;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .tap-overlay-msg {
+      position: absolute;
+      text-align: center;
+      background: rgba(11, 19, 41, 0.92);
+      padding: 1.5rem 2rem;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-color);
+      backdrop-filter: blur(8px);
+      z-index: 10;
+    }
+
+    /* 표 스타일 */
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+
+    th {
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-muted);
+      padding: 0.75rem 0.9rem;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    td {
+      padding: 0.7rem 0.9rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      color: var(--text-main);
+    }
+
+    footer {
+      border-top: 1px solid var(--border-color);
+      padding: 1.5rem 2rem;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      margin-top: auto;
+      background: #080d1c;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 헤더 영역 -->
+  <header>
+    <div class="header-container">
+      <div class="brand">
+        <div class="brand-icon">F</div>
+        <div class="brand-text">
+          <h1>Fitts & Hick's Sport Science Pro</h1>
+          <p>피츠 & 힉의 법칙 통합 운동제어 및 선택 반응 분석 웹 앱</p>
+        </div>
+        <span class="badge-tag">스포츠과학 전공 실습용</span>
+      </div>
+
+      <nav class="tab-nav">
+        <button class="tab-btn active" onclick="switchTab('tab-hick')">
+          <span>🧠</span> 힉의 법칙 2~20개 반응 테스트
+        </button>
+        <button class="tab-btn" onclick="switchTab('tab-fitts')">
+          <span>🎯</span> 피츠의 법칙 (운동시간 MT)
+        </button>
+        <button class="tab-btn" onclick="switchTab('tab-total')">
+          <span>⏱️</span> 종합 응답시간 (RT + MT)
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 메인 데이터 컨테이너 -->
+  <main>
+
+    <!-- TAB 1: 힉의 법칙 2개 -> 20개 단계별 반응 테스트 & 이론 vs 실측 비교 -->
+    <section id="tab-hick" class="tab-content active">
+
+      <!-- 실측 반응 테스트 스테이지 -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🧠 힉의 법칙 2개 -> 20개 단계별 선택 반응 테스트</div>
+            <div class="card-subtitle">선택지 수(n=2, 4, 6 ... 20개)가 증가함에 따라 뇌 판단시간(RT)이 어떻게 늘어나는지 테스트합니다.</div>
+          </div>
+          <div style="display:flex; gap:0.5rem; align-items:center;">
+            <span id="hickStepBadge" class="badge-tag" style="font-size:0.85rem;">[준비] 테스트 시작 버튼을 누르세요</span>
+            <button class="btn-primary" onclick="startHickProgression()">🚀 테스트 시작하기</button>
+          </div>
+        </div>
+
+        <div id="hickStage" class="tap-stage">
+          <div id="hickGrid" style="display:grid; grid-template-columns: repeat(4, 1fr); gap:0.8rem; width:100%; max-width:650px;">
+            <!-- JS로 동적 렌더링 -->
+          </div>
+
+          <div id="hickOverlay" class="tap-overlay-msg">
+            <h3 style="color:var(--mint); margin-bottom:0.5rem; font-size:1.3rem;">힉의 법칙 2개 -> 20개 단계별 테스트</h3>
+            <p style="color:var(--text-muted); font-size:0.9초; margin-bottom:1.25rem;">
+              불이 켜지는 민트색 타겟을 신속하게 클릭하세요!<br>
+              선택지가 <strong>2개 -> 4개 -> 6개 -> ... -> 20개</strong>로 증가하며 뇌의 반응지연을 측정합니다.
+            </p>
+            <button class="btn-primary" onclick="startHickProgression()">🚀 2개 단계부터 테스트 시작</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 이론 수식 & 단계별 이론 vs 실측 비교 데이터 표 & 차트 -->
+      <div class="grid-2col">
+        <!-- 표 영역 -->
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-header">
+            <div>
+              <div class="card-title">📋 단계별 이론 반응시간 vs 실제 측정시간 비교표</div>
+              <div class="card-subtitle">공식: RT_이론 = a + b * log2(n + 1) (기본값: a=0.15초, b=0.15초/bit)</div>
+            </div>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>선택지 n</th>
+                  <th>이론 정보량</th>
+                  <th>이론 예상 RT</th>
+                  <th>실제 측정 RT</th>
+                  <th>차이 / 일치도</th>
+                </tr>
+              </thead>
+              <tbody id="hickCompareBody">
+                <tr>
+                  <td colspan="5" style="text-align:center; color:var(--text-dim); padding:2rem;">
+                    상단에서 테스트를 진행하면 2개부터 20개까지의 이론값과 실측값 비교 데이터가 여기에 기록됩니다.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 비교 차트 영역 -->
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-header">
+            <div class="card-title">📈 힉의 법칙 곡선: 이론선(청색) vs 실제측정점(민트)</div>
+          </div>
+          <div class="visualizer-box">
+            <canvas id="hickCompareCanvas" height="230"></canvas>
+          </div>
+          <div style="font-size:0.78rem; color:var(--text-muted); margin-top:0.6rem; text-align:center;">
+            💡 <strong>지도자 가이드:</strong> 선택지가 2개에서 20개로 늘어날수록 뇌 판단 반응시간(RT)은 로그 곡선 형태로 증가합니다.
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- TAB 2: 피츠의 법칙 (신체 이동시간 MT) -->
+    <section id="tab-fitts" class="tab-content">
+      <div class="grid-2col">
+        <!-- 설정 패널 -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🎯 피츠의 법칙 (Fitts' Law) 파라미터 설정</div>
+          </div>
+
+          <div class="form-group">
+            <label for="fittsDistA" class="form-label">
+              <span>타겟 간 거리 A (Distance)</span>
+              <span class="unit">cm</span>
+            </label>
+            <div class="input-row">
+              <input type="number" id="fittsDistA" value="50" min="1" max="200" aria-label="거리 A" oninput="updateFittsVal('A', this.value)">
+              <input type="range" id="fittsRangeA" value="50" min="1" max="200" aria-label="거리 A 슬라이더" oninput="updateFittsVal('A', this.value)">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="fittsWidthW" class="form-label">
+              <span>타겟의 폭 W (Target Width)</span>
+              <span class="unit">cm</span>
+            </label>
+            <div class="input-row">
+              <input type="number" id="fittsWidthW" value="10" min="0.5" max="50" step="0.5" aria-label="폭 W" oninput="updateFittsVal('W', this.value)">
+              <input type="range" id="fittsRangeW" value="10" min="0.5" max="50" step="0.5" aria-label="폭 W 슬라이더" oninput="updateFittsVal('W', this.value)">
+            </div>
+          </div>
+
+          <div style="margin-top:1.5rem;">
+            <div style="font-size:0.85rem; font-weight:700; margin-bottom:0.5rem;">🏋️‍♂️ 축구 현장 프리셋</div>
+            <div style="display:flex; flex-direction:column; gap:0.5rem;">
+              <button class="btn-preset-card" onclick="applyFittsPreset(30, 20)">
+                <span style="font-weight:800; color:var(--mint);">🏥 [초기 재활 모드] (거리 30cm, 폭 20cm)</span>
+              </button>
+              <button class="btn-preset-card" onclick="applyFittsPreset(100, 15)">
+                <span style="font-weight:800; color:var(--cyan);">🏃 [일반 피트니스] 콘 터치 (거리 100cm, 폭 15cm)</span>
+              </button>
+              <button class="btn-preset-card" onclick="applyFittsPreset(150, 5)">
+                <span style="font-weight:800; color:var(--warning);">⚡ [엘리트 퍼포먼스] 정밀 패스 (거리 150cm, 폭 5cm)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 결과 시뮬레이터 -->
+        <div>
+          <div class="grid-2col" style="margin-bottom:1.25rem;">
+            <div class="metric-card">
+              <div class="metric-label">난이도 지수 (ID)</div>
+              <div class="metric-value"><span id="fittsID">3.32</span><span class="unit-small">bits</span></div>
+              <div class="metric-desc">공식: ID = log2(2A / W)</div>
+            </div>
+            <div class="metric-card accent-cyan">
+              <div class="metric-label">예상 운동 시간 (MT)</div>
+              <div class="metric-value"><span id="fittsMT">0.60</span><span class="unit-small">초</span></div>
+              <div class="metric-desc"><span id="fittsMTms">598</span> ms (약 0.6초 만에 터치)</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">📐 실시간 타겟 배치 & 운동 궤적 시뮬레이터</div>
+              <button class="btn-primary" style="padding:0.35rem 0.8rem; font-size:0.78rem;" onclick="animateFittsArc()">
+                ▶️ 동작 재생
+              </button>
+            </div>
+            <div class="visualizer-box">
+              <canvas id="fittsSimCanvas" height="170"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- TAB 3: 종합 응답시간 (RT + MT) -->
+    <section id="tab-total" class="tab-content">
+      <div class="card" style="border-left: 4px solid var(--warning);">
+        <div class="card-header">
+          <div class="card-title">⏱️ 스포츠 종합 응답시간 (Total Response Time)</div>
+        </div>
+        <div style="background:rgba(0,0,0,0.25); padding:1.25rem; border-radius:var(--radius-md);">
+          <div style="font-size:0.9rem; color:var(--text-muted); margin-bottom:0.75rem;">
+            선수가 자극을 인지하고 <strong>뇌에서 판단하는 시간(RT: 힉의 법칙)</strong> + <strong>몸을 움직여 타겟에 도달하는 시간(MT: 피츠의 법칙)</strong>
+          </div>
+          <div style="font-size:2rem; font-weight:900; color:var(--warning); margin-bottom:1rem;">
+            총 소요시간: <span id="totalTimeSec">1.10</span> 초 (<span id="totalTimeMs">1096</span> ms)
+          </div>
+
+          <!-- 통합 비율 바 -->
+          <div style="background:#090e1d; height:32px; border-radius:16px; display:flex; overflow:hidden; border:1px solid var(--border-color);">
+            <div id="barTotalRT" style="width:45%; background:linear-gradient(90deg, #00f5d4, #00bbf9); display:flex; align-items:center; justify-content:center; font-size:0.8rem; font-weight:800; color:#0b1329;">
+              뇌 판단 RT (0.50초)
+            </div>
+            <div id="barTotalMT" style="width:55%; background:linear-gradient(90deg, #ffd166, #ff4d6d); display:flex; align-items:center; justify-content:center; font-size:0.8rem; font-weight:800; color:#0b1329;">
+              몸 이동 MT (0.60초)
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 하단 푸터 -->
+  <footer>
+    <p>Fitts & Hick's Sport Science Pro | 스포츠과학부 운동학습 및 제어 프로젝트</p>
+    <p style="margin-top:0.3rem;">Hick's Law: RT = a + b * log2(n+1) | Fitts' Law: MT = a + b * log2(2A/W)</p>
+  </footer>
+
+  <!-- =============================================================
+       2. 핵심 비즈니스 로직 & 수학 연산 엔진 (JavaScript)
+       ============================================================= -->
+  <script>
+    // --- 전역 파라미터 상태 ---
+    let currentTabId = 'tab-hick';
+
+    // 피츠 법칙 파라미터 (거리 A cm, 폭 W cm, a=0.10s, b=0.15s/bit)
+    let fittsA = 50;
+    let fittsW = 10;
+    const fitts_a = 0.10;
+    const fitts_b = 0.15;
+
+    // 힉의 법칙 기본 상수 (a=0.15s, b=0.15s/bit)
+    const hick_a = 0.15;
+    const hick_b = 0.15;
+
+    // 힉 2개->20개 단계별 측정 데이터 저장 배열
+    // 단계: n = [2, 4, 6, 8, 10, 12, 14, 16, 18, 20]
+    const hickSteps = [2, 4, 6, 8, 10, 12, 14, 16, 18, 20];
+    let hickCurrentStepIndex = 0;
+    let hickMeasuredData = {}; // { 2: 390, 4: 510, ... }
+
+    // 힉 타이머 상태
+    let hickActive = false;
+    let hickTargetIndex = -1;
+    let hickStartTime = 0;
+    let hickTimer = null;
+
+    // Web Audio 피드백 합성기
+    let audioCtx = null;
+    function playBeep(freq, duration) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch(e) {}
+    }
+
+    /**
+     * [함수] 탭 전환 제어
+     */
+    function switchTab(tabId) {
+      currentTabId = tabId;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+      event.currentTarget.classList.add('active');
+      document.getElementById(tabId).classList.add('active');
+
+      if (tabId === 'tab-fitts') {
+        calcFitts();
+      } else if (tabId === 'tab-hick') {
+        renderHickCompareTable();
+        renderHickCompareChart();
+      } else if (tabId === 'tab-total') {
+        calcTotalTime();
+      }
+    }
+
+    // =============================================================
+    // 3. 힉의 법칙 2개 -> 20개 단계별 반응 실측 & 이론 비교 로직
+    // =============================================================
+
+    /**
+     * [함수] 힉 2개 -> 20개 단계별 테스트 시작
+     */
+    function startHickProgression() {
+      hickMeasuredData = {};
+      hickCurrentStepIndex = 0;
+      document.getElementById('hickOverlay').style.display = 'none';
+      runHickStepTrial();
+    }
+
+    /**
+     * [함수] 현재 단계(n개)의 반응 테스트 실행
+     */
+    function runHickStepTrial() {
+      if (hickCurrentStepIndex >= hickSteps.length) {
+        finishHickProgression();
+        return;
+      }
+
+      const currentN = hickSteps[hickCurrentStepIndex];
+      document.getElementById('hickStepBadge').innerText = `[단계 ${hickCurrentStepIndex + 1}/10] 선택지 ${currentN}개 테스트 중...`;
+
+      renderHickGrid(currentN);
+
+      const randomDelay = Math.floor(Math.random() * 1500) + 1000;
+      hickTimer = setTimeout(() => {
+        hickTargetIndex = Math.floor(Math.random() * currentN);
+        const targetBtn = document.getElementById(`hickGridBtn_${hickTargetIndex}`);
+        if (targetBtn) {
+          targetBtn.style.background = 'linear-gradient(135deg, #00f5d4 0%, #00b39b 100%)';
+          targetBtn.style.color = '#0b1329';
+          targetBtn.style.boxShadow = '0 0 25px rgba(0, 245, 212, 0.8)';
+        }
+        hickStartTime = performance.now();
+        playBeep(880, 0.1);
+      }, randomDelay);
+    }
+
+    /**
+     * [함수] 선택지 스테이지 버튼 렌더링
+     */
+    function renderHickGrid(n) {
+      const grid = document.getElementById('hickGrid');
+      grid.innerHTML = '';
+
+      let cols = 2;
+      if (n > 4) cols = 4;
+      if (n > 8) cols = 5;
+      grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+
+      for (let i = 0; i < n; i++) {
+        const btn = document.createElement('button');
+        btn.className = 'btn-secondary';
+        btn.id = `hickGridBtn_${i}`;
+        btn.style.height = n > 10 ? '50px' : '65px';
+        btn.style.fontSize = n > 10 ? '0.85rem' : '1rem';
+        btn.style.fontWeight = '800';
+        btn.innerText = `${i + 1}`;
+        btn.onclick = () => handleHickBtnClick(i);
+        grid.appendChild(btn);
+      }
+    }
+
+    /**
+     * [함수] 타겟 버튼 클릭 처리
+     */
+    function handleHickBtnClick(index) {
+      if (hickStartTime === 0) return;
+
+      const elapsed = performance.now() - hickStartTime;
+
+      if (index !== hickTargetIndex) {
+        playBeep(150, 0.2);
+        alert('❌ 잘못된 타겟을 터치하셨습니다! 해당 단계를 다시 시도합니다.');
+        hickStartTime = 0;
+        runHickStepTrial();
+        return;
+      }
+
+      playBeep(1046.5, 0.15);
+
+      const currentN = hickSteps[hickCurrentStepIndex];
+      hickMeasuredData[currentN] = elapsed;
+
+      hickStartTime = 0;
+      hickCurrentStepIndex++;
+
+      renderHickCompareTable();
+      renderHickCompareChart();
+
+      if (hickCurrentStepIndex < hickSteps.length) {
+        setTimeout(runHickStepTrial, 500);
+      } else {
+        finishHickProgression();
+      }
+    }
+
+    /**
+     * [함수] 20개 단계 전체 완주 처리
+     */
+    function finishHickProgression() {
+      document.getElementById('hickStepBadge').innerText = '🎉 2개~20개 전체 단계 완주 성공!';
+      document.getElementById('hickOverlay').style.display = 'block';
+      document.getElementById('hickOverlay').querySelector('h3').innerText = '🎉 2개 -> 20개 반응 테스트 완료!';
+      document.getElementById('hickOverlay').querySelector('p').innerHTML =
+        '아래의 <strong>[이론 vs 실측 비교표]</strong>와 <strong>[곡선 차트]</strong>에서 공식 수식과 나의 반응시간 차이를 확인하세요!';
+    }
+
+    /**
+     * [주요 연산] 이론 계산식(RT_theory = a + b*log2(n+1))과 실제 측정 데이터 비교 표 렌더링
+     */
+    function renderHickCompareTable() {
+      const tbody = document.getElementById('hickCompareBody');
+      if (!tbody) return;
+
+      let html = '';
+      hickSteps.forEach(n => {
+        const bits = Math.log2(n + 1);
+        const rtTheory = hick_a + (hick_b * bits);
+        const rtTheoryMs = Math.round(rtTheory * 1000);
+
+        const measuredMs = hickMeasuredData[n];
+        let measuredStr = '미측정';
+        let diffStr = '---';
+
+        if (measuredMs) {
+          const measuredSec = measuredMs / 1000;
+          measuredStr = `<strong>${measuredMs.toFixed(0)} ms</strong> (${measuredSec.toFixed(2)}초)`;
+
+          const diffSec = measuredSec - rtTheory;
+          const diffMs = Math.round(diffSec * 1000);
+          const accuracy = Math.max(0, 100 - Math.abs((diffSec / rtTheory) * 100));
+
+          const diffSign = diffMs >= 0 ? `+${diffMs}ms` : `${diffMs}ms`;
+          diffStr = `<span style="color:var(--mint); font-weight:700;">${diffSign} (${accuracy.toFixed(0)}% 일치)</span>`;
+        }
+
+        html += `
+          <tr>
+            <td><strong>${n}개 선택지</strong></td>
+            <td>${bits.toFixed(2)} bits</td>
+            <td>${rtTheoryMs} ms (${rtTheory.toFixed(2)}초)</td>
+            <td>${measuredStr}</td>
+            <td>${diffStr}</td>
+          </tr>
+        `;
+      });
+
+      tbody.innerHTML = html;
+    }
+
+    /**
+     * [비교 차트 렌더링] 이론 반응 곡선(Line) 대 실제 측정 데이터 점(Points) 캔버스 시각화
+     */
+    function renderHickCompareChart() {
+      const canvas = document.getElementById('hickCompareCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width = canvas.parentElement.clientWidth || 600;
+      const H = canvas.height = 230;
+
+      ctx.clearRect(0, 0, W, H);
+
+      const padding = 45;
+      const plotW = W - padding * 2;
+      const plotH = H - padding * 2;
+
+      ctx.strokeStyle = '#1a2647';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 5; i++) {
+        const yPx = padding + (plotH / 5) * i;
+        ctx.beginPath();
+        ctx.moveTo(padding, yPx);
+        ctx.lineTo(W - padding, yPx);
+        ctx.stroke();
+      }
+
+      ctx.strokeStyle = '#23355a';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(padding, padding);
+      ctx.lineTo(padding, H - padding);
+      ctx.lineTo(W - padding, H - padding);
+      ctx.stroke();
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = 'bold 11px Pretendard, sans-serif';
+      ctx.fillText('선택지 수 n (2~20개)', W - padding - 65, H - 12);
+      ctx.fillText('반응시간 RT (초)', 10, padding - 15);
+
+      const minN = 2, maxN = 20;
+      const maxRT = 1.2;
+
+      hickSteps.forEach(n => {
+        const xPx = padding + ((n - minN) / (maxN - minN)) * plotW;
+        ctx.fillText(`${n}`, xPx - 4, H - padding + 18);
+      });
+
+      for (let i = 0; i <= 4; i++) {
+        const rtVal = (maxRT / 4) * i;
+        const yPx = (H - padding) - (rtVal / maxRT) * plotH;
+        ctx.fillText(rtVal.toFixed(2), padding - 35, yPx + 4);
+      }
+
+      // 1. 이론 곡선 (Cyan 선)
+      ctx.beginPath();
+      for (let nVal = minN; nVal <= maxN; nVal += 0.5) {
+        const bits = Math.log2(nVal + 1);
+        const rtTheory = hick_a + (hick_b * bits);
+        const xPx = padding + ((nVal - minN) / (maxN - minN)) * plotW;
+        const yPx = (H - padding) - (rtTheory / maxRT) * plotH;
+
+        if (nVal === minN) ctx.moveTo(xPx, yPx);
+        else ctx.lineTo(xPx, yPx);
+      }
+      ctx.strokeStyle = '#00bbf9';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // 2. 실제 측정 데이터 점 (Mint Points)
+      hickSteps.forEach(n => {
+        const measuredMs = hickMeasuredData[n];
+        if (measuredMs) {
+          const measuredSec = measuredMs / 1000;
+          const xPx = padding + ((n - minN) / (maxN - minN)) * plotW;
+          const yPx = (H - padding) - (measuredSec / maxRT) * plotH;
+
+          ctx.beginPath();
+          ctx.arc(xPx, yPx, 6, 0, Math.PI * 2);
+          ctx.fillStyle = '#00f5d4';
+          ctx.shadowColor = '#00f5d4';
+          ctx.shadowBlur = 10;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        }
+      });
+    }
+
+
+    // =============================================================
+    // 4. 피츠의 법칙 (Fitts' Law - 운동시간 MT) 엔진
+    // =============================================================
+    function updateFittsVal(type, val) {
+      const num = parseFloat(val);
+      if (isNaN(num)) return;
+
+      if (type === 'A') {
+        fittsA = num;
+        document.getElementById('fittsDistA').value = num;
+        document.getElementById('fittsRangeA').value = num;
+      } else if (type === 'W') {
+        fittsW = num;
+        document.getElementById('fittsWidthW').value = num;
+        document.getElementById('fittsRangeW').value = num;
+      }
+
+      calcFitts();
+    }
+
+    function applyFittsPreset(A, W) {
+      fittsA = A;
+      fittsW = W;
+      document.getElementById('fittsDistA').value = A;
+      document.getElementById('fittsRangeA').value = A;
+      document.getElementById('fittsWidthW').value = W;
+      document.getElementById('fittsRangeW').value = W;
+      calcFitts();
+    }
+
+    function calcFitts() {
+      const ratio = (2 * fittsA) / (fittsW || 0.1);
+      const ID = ratio > 1 ? Math.log2(ratio) : 0;
+      const MT = fitts_a + (fitts_b * ID);
+      const MTms = Math.round(MT * 1000);
+
+      document.getElementById('fittsID').innerText = ID.toFixed(2);
+      document.getElementById('fittsMT').innerText = MT.toFixed(2);
+      document.getElementById('fittsMTms').innerText = MTms;
+
+      renderFittsSimCanvas();
+      calcTotalTime();
+    }
+
+    function renderFittsSimCanvas(progress = 0) {
+      const canvas = document.getElementById('fittsSimCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const width = canvas.width = canvas.parentElement.clientWidth || 600;
+      const height = canvas.height = 170;
+
+      ctx.clearRect(0, 0, width, height);
+
+      const centerY = height / 2 - 5;
+      const minA_val = 1, maxA_val = 200;
+      const minDistPx = 90, maxDistPx = width - 200;
+      const scaledGapPx = minDistPx + ((Math.min(200, Math.max(1, fittsA)) - minA_val) / (maxA_val - minA_val)) * (maxDistPx - minDistPx);
+
+      const startX = 75;
+      const endX = startX + scaledGapPx;
+      const targetW_px = Math.max(14, Math.min(95, fittsW * 2.8));
+
+      ctx.beginPath();
+      ctx.arc(startX, centerY, 24, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(59, 130, 246, 0.25)';
+      ctx.strokeStyle = '#3b82f6';
+      ctx.lineWidth = 2.5;
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 12px Pretendard, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Start', startX, centerY + 4);
+
+      ctx.strokeStyle = '#00bbf9';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(startX + 24, centerY);
+      ctx.lineTo(endX - targetW_px / 2, centerY);
+      ctx.stroke();
+
+      ctx.fillStyle = '#00bbf9';
+      ctx.font = 'bold 13px Pretendard, sans-serif';
+      ctx.fillText(`거리 A = ${fittsA} cm`, (startX + endX) / 2, centerY - 14);
+
+      ctx.beginPath();
+      ctx.arc(endX, centerY, targetW_px / 2, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(0, 245, 212, 0.25)';
+      ctx.strokeStyle = '#00f5d4';
+      ctx.lineWidth = 3;
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#00f5d4';
+      ctx.font = 'bold 11px Pretendard, sans-serif';
+      ctx.fillText(`목표 폭 W = ${fittsW} cm`, endX, centerY + targetW_px / 2 + 20);
+
+      if (progress > 0 && progress < 1) {
+        const currentX = startX + (endX - startX) * progress;
+        const arcY = centerY - Math.sin(progress * Math.PI) * 45;
+
+        ctx.beginPath();
+        ctx.arc(currentX, arcY, 9, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffd166';
+        ctx.fill();
+      }
+    }
+
+    let fittsAnimReq = null;
+    function animateFittsArc() {
+      if (fittsAnimReq) cancelAnimationFrame(fittsAnimReq);
+      const ratio = (2 * fittsA) / (fittsW || 1);
+      const MT = fitts_a + (fitts_b * Math.log2(ratio));
+      const durationMs = Math.max(300, MT * 1000);
+      let startTime = null;
+
+      function step(timestamp) {
+        if (!startTime) startTime = timestamp;
+        const elapsed = timestamp - startTime;
+        const progress = Math.min(1, elapsed / durationMs);
+
+        renderFittsSimCanvas(progress);
+
+        if (progress < 1) fittsAnimReq = requestAnimationFrame(step);
+        else {
+          playBeep(880, 0.1);
+          setTimeout(() => renderFittsSimCanvas(0), 400);
+        }
+      }
+      fittsAnimReq = requestAnimationFrame(step);
+    }
+
+
+    // =============================================================
+    // 5. 종합 응답시간 (Total Response Time = RT + MT) 엔진
+    // =============================================================
+    function calcTotalTime() {
+      const hickBits = Math.log2(4 + 1);
+      const RT = hick_a + (hick_b * hickBits);
+
+      const ratio = (2 * fittsA) / (fittsW || 1);
+      const MT = fitts_a + (fitts_b * Math.log2(ratio));
+
+      const Total = RT + MT;
+      const TotalMs = Math.round(Total * 1000);
+
+      document.getElementById('totalTimeSec').innerText = Total.toFixed(2);
+      document.getElementById('totalTimeMs').innerText = TotalMs;
+
+      const rtPercent = Math.round((RT / Total) * 100);
+      const mtPercent = 100 - rtPercent;
+
+      const barRT = document.getElementById('barTotalRT');
+      const barMT = document.getElementById('barTotalMT');
+      if (barRT && barMT) {
+        barRT.style.width = `${rtPercent}%`;
+        barRT.innerText = `뇌 판단 RT (${RT.toFixed(2)}초)`;
+        barMT.style.width = `${mtPercent}%`;
+        barMT.innerText = `몸 이동 MT (${MT.toFixed(2)}초)`;
+      }
+    }
+
+    // 문서 초기 구동
+    window.addEventListener('DOMContentLoaded', () => {
+      renderHickCompareTable();
+      renderHickCompareChart();
+      calcFitts();
+      calcTotalTime();
+    });
+
+    window.addEventListener('resize', () => {
+      renderHickCompareChart();
+      renderFittsSimCanvas();
+    });
+  </script>
+</body>
+</html>
