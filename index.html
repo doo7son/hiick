@@ -1,0 +1,2308 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fitts-Rehab & Training Pro | 피츠의 법칙 기반 운동제어 및 재활 분석 시스템</title>
+  <style>
+    /* -------------------------------------------------------------
+       1. 디자인 테마 변수 설정 (Dark Navy & Mint Theme)
+       ------------------------------------------------------------- */
+    :root {
+      --bg-dark: #0b1329;
+      --bg-card: #131c35;
+      --bg-card-hover: #192545;
+      --bg-input: #1a2647;
+      --border-color: #23355a;
+      --border-highlight: #00f5d4;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --mint: #00f5d4;
+      --mint-dark: #00c4aa;
+      --mint-glow: rgba(0, 245, 212, 0.2);
+      --cyan: #00bbf9;
+      --blue-accent: #3b82f6;
+      --danger: #ff4d6d;
+      --danger-glow: rgba(255, 77, 109, 0.2);
+      --warning: #ffd166;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+      --font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: var(--font-family);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header & Navigation */
+    header {
+      background: linear-gradient(180deg, #101935 0%, #0b1329 100%);
+      border-bottom: 1px solid var(--border-color);
+      padding: 1.25rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(135deg, var(--mint) 0%, var(--cyan) 100%);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--bg-dark);
+      font-weight: 900;
+      font-size: 1.25rem;
+      box-shadow: 0 0 15px var(--mint-glow);
+    }
+
+    .brand-text h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(90deg, #ffffff 0%, var(--mint) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-text p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .badge-tag {
+      background: rgba(0, 245, 212, 0.1);
+      color: var(--mint);
+      border: 1px solid rgba(0, 245, 212, 0.3);
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    /* Tabs Nav */
+    .tab-nav {
+      display: flex;
+      background: rgba(19, 28, 53, 0.8);
+      padding: 0.35rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      gap: 0.25rem;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 0.6rem 1.1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .tab-btn.active {
+      background: var(--mint);
+      color: var(--bg-dark);
+      box-shadow: 0 2px 10px var(--mint-glow);
+    }
+
+    /* Main Layout Container */
+    main {
+      flex: 1;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.3s ease-in-out;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Grid System */
+    .grid-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    .grid-3col {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    /* Mobile & Tablet Responsive Optimization */
+    @media (max-width: 1024px) {
+      .grid-2col, .grid-3col { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      header { padding: 1rem; }
+      .header-container { flex-direction: column; align-items: flex-start; gap: 0.8rem; }
+      .tab-nav { width: 100%; overflow-x: auto; justify-content: flex-start; }
+      .tab-btn { padding: 0.5rem 0.8rem; font-size: 0.8rem; white-space: nowrap; }
+      main { padding: 1rem 0.5rem; }
+      .card { padding: 1rem; }
+      .input-row { flex-direction: row; gap: 0.5rem; }
+      input[type="number"] { width: 85px; font-size: 0.9rem; padding: 0.4rem; }
+      .metric-value { font-size: 1.6rem; }
+      .tap-stage { height: 290px; }
+      .tap-overlay-msg { padding: 1rem; width: 92%; }
+      th, td { padding: 0.5rem 0.6rem; font-size: 0.78rem; }
+    }
+
+    /* Card Component */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      transition: border-color 0.2s ease;
+    }
+
+    .card:hover {
+      border-color: rgba(0, 245, 212, 0.3);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .card-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    /* Forms & Inputs */
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .form-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 0.5rem;
+    }
+
+    .form-label .unit {
+      font-size: 0.78rem;
+      color: var(--mint);
+      font-weight: 500;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    input[type="number"] {
+      width: 110px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--mint);
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 0.55rem 0.75rem;
+      border-radius: var(--radius-sm);
+      text-align: right;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    input[type="number"]:focus {
+      border-color: var(--mint);
+      box-shadow: 0 0 10px var(--mint-glow);
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--mint);
+      height: 6px;
+      background: var(--bg-input);
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    .preset-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+
+    .btn-preset {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      padding: 0.4rem 0.75rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-preset:hover {
+      background: rgba(0, 245, 212, 0.1);
+      border-color: var(--mint);
+      color: var(--mint);
+    }
+
+    .btn-preset-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 0.7rem 0.9rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      width: 100%;
+    }
+
+    .btn-preset-card:hover {
+      background: rgba(0, 245, 212, 0.08);
+      border-color: var(--mint);
+      transform: translateX(3px);
+    }
+
+    /* Validation Alert Box */
+    .alert-box {
+      display: none;
+      background: rgba(255, 77, 109, 0.12);
+      border: 1px solid var(--danger);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.25rem;
+      color: #ff99ac;
+      font-size: 0.88rem;
+      animation: pulseAlert 2s infinite;
+    }
+
+    .alert-box.show {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    @keyframes pulseAlert {
+      0%, 100% { border-color: rgba(255, 77, 109, 0.8); }
+      50% { border-color: rgba(255, 77, 109, 0.3); }
+    }
+
+    .alert-title {
+      font-weight: 700;
+      color: var(--danger);
+      margin-bottom: 0.2rem;
+    }
+
+    /* Metric Cards */
+    .metric-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .metric-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: var(--mint);
+    }
+
+    .metric-card.accent-cyan::before { background: var(--cyan); }
+    .metric-card.accent-blue::before { background: var(--blue-accent); }
+    .metric-card.accent-yellow::before { background: var(--warning); }
+
+    .metric-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .metric-value {
+      font-size: 1.85rem;
+      font-weight: 900;
+      color: var(--text-main);
+      margin: 0.4rem 0;
+      font-feature-settings: "tnum";
+    }
+
+    .metric-value .unit-small {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--mint);
+      margin-left: 0.2rem;
+    }
+
+    .metric-desc {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+    }
+
+    /* Canvas Visualizer Box */
+    .visualizer-box {
+      background: #090e1d;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 0.75rem;
+      position: relative;
+      margin-top: 1rem;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* Formula Breakdown Display */
+    .formula-card {
+      background: linear-gradient(135deg, rgba(19, 28, 53, 0.9) 0%, rgba(13, 20, 39, 0.9) 100%);
+      border: 1px solid rgba(0, 245, 212, 0.2);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      margin-top: 1rem;
+    }
+
+    .formula-line {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.92rem;
+      color: var(--mint);
+      background: rgba(0, 0, 0, 0.3);
+      padding: 0.6rem 1rem;
+      border-radius: var(--radius-sm);
+      margin: 0.5rem 0;
+      word-break: break-all;
+    }
+
+    .formula-explain {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 0.4rem;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      background: linear-gradient(135deg, var(--mint) 0%, var(--mint-dark) 100%);
+      color: var(--bg-dark);
+      border: none;
+      padding: 0.65rem 1.25rem;
+      border-radius: var(--radius-md);
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      box-shadow: 0 4px 15px var(--mint-glow);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 245, 212, 0.4);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      padding: 0.65rem 1.25rem;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: var(--text-muted);
+    }
+
+    .btn-danger {
+      background: rgba(255, 77, 109, 0.15);
+      color: var(--danger);
+      border: 1px solid var(--danger);
+      padding: 0.45rem 0.85rem;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger);
+      color: white;
+    }
+
+    /* Interactive Tapping Test Area */
+    .tap-stage {
+      width: 100%;
+      height: 360px;
+      background: #060a14;
+      border: 2px dashed var(--border-color);
+      border-radius: var(--radius-lg);
+      position: relative;
+      user-select: none;
+      overflow: hidden;
+      cursor: crosshair;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tap-target {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      border: 2px solid var(--border-color);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-weight: 800;
+      font-size: 1.1rem;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      cursor: pointer;
+    }
+
+    .tap-target.active {
+      background: linear-gradient(180deg, #00f5d4 0%, #00b39b 100%);
+      border-color: #ffffff;
+      color: var(--bg-dark);
+      box-shadow: 0 0 25px var(--mint-glow);
+      animation: pulseTarget 1.2s infinite alternate;
+    }
+
+    @keyframes pulseTarget {
+      from { box-shadow: 0 0 15px var(--mint-glow); }
+      to { box-shadow: 0 0 30px rgba(0, 245, 212, 0.6); }
+    }
+
+    .tap-overlay-msg {
+      position: absolute;
+      text-align: center;
+      background: rgba(11, 19, 41, 0.88);
+      padding: 1.5rem 2rem;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-color);
+      backdrop-filter: blur(8px);
+    }
+
+    /* Table Component */
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+
+    th {
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-muted);
+      padding: 0.75rem 0.9rem;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    td {
+      padding: 0.7rem 0.9rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      color: var(--text-main);
+    }
+
+    tr:hover td {
+      background: rgba(0, 245, 212, 0.03);
+    }
+
+    /* Theory Cards */
+    .theory-box {
+      background: var(--bg-card);
+      border-left: 4px solid var(--mint);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .theory-box h3 {
+      font-size: 1rem;
+      color: var(--mint);
+      margin-bottom: 0.5rem;
+    }
+
+    .theory-box p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border-color);
+      padding: 1.5rem 2rem;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      margin-top: auto;
+      background: #080d1c;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header Section -->
+  <header>
+    <div class="header-container">
+      <div class="brand">
+        <div class="brand-icon">F</div>
+        <div class="brand-text">
+          <h1>Fitts-Rehab & Training Pro</h1>
+          <p>피츠의 법칙 기반 운동제어 및 신체재활 현장 분석 애플리케이션</p>
+        </div>
+        <span class="badge-tag">스포츠과학 전공 실습용</span>
+      </div>
+
+      <nav class="tab-nav">
+        <button class="tab-btn active" onclick="switchTab('tab-calculator')">
+          <span>🧮</span> 이론 계산기
+        </button>
+        <button class="tab-btn" onclick="switchTab('tab-testing')">
+          <span>🎯</span> 실전 Tapping 테스트
+        </button>
+        <button class="tab-btn" onclick="switchTab('tab-analytics')">
+          <span>📊</span> 회귀분석 & 리포트
+        </button>
+        <button class="tab-btn" onclick="switchTab('tab-guide')">
+          <span>📚</span> 학술 가이드
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main>
+
+    <!-- TAB 1: THEORETICAL CALCULATOR -->
+    <section id="tab-calculator" class="tab-content active">
+      <!-- Validation Warning Alert Banner -->
+      <div id="validationBox" class="alert-box">
+        <div style="font-size:1.5rem">⚠️</div>
+        <div>
+          <div class="alert-title">입력 매개변수 오류 경고</div>
+          <div id="validationMsg">입력값이 수학적 정의 범위를 벗어났습니다. 타겟 폭 W는 0보다 커야 하며, 2A/W > 1 조건을 만족해야 합니다.</div>
+        </div>
+      </div>
+
+      <div class="grid-2col">
+        <!-- Left: Input Control Panel -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">⚙️ 파라미터 설정 (Input Parameters)</div>
+              <div class="card-subtitle">거리 A, 타겟 폭 W 및 개인별 운동상수(a, b) 설정</div>
+            </div>
+          </div>
+
+          <form id="fittsForm" onsubmit="return false;">
+            <!-- Input A -->
+            <div class="form-group">
+              <label for="inputA" class="form-label">
+                <span>타겟 간 거리 A (Distance)</span>
+                <span class="unit">cm</span>
+              </label>
+              <div class="input-row">
+                <input type="number" id="inputA" value="50" min="1" max="300" step="0.5" aria-label="타겟 간 거리 A" oninput="syncInput('A', this.value)">
+                <input type="range" id="rangeA" value="50" min="1" max="200" step="0.5" aria-label="타겟 간 거리 A 슬라이더" oninput="syncInput('A', this.value)">
+              </div>
+            </div>
+
+            <!-- Input W -->
+            <div class="form-group">
+              <label for="inputW" class="form-label">
+                <span>타겟의 폭 W (Target Width)</span>
+                <span class="unit">cm</span>
+              </label>
+              <div class="input-row">
+                <input type="number" id="inputW" value="10" min="0.1" max="100" step="0.1" aria-label="타겟의 폭 W" oninput="syncInput('W', this.value)">
+                <input type="range" id="rangeW" value="10" min="0.5" max="50" step="0.1" aria-label="타겟의 폭 W 슬라이더" oninput="syncInput('W', this.value)">
+              </div>
+            </div>
+
+            <!-- Input a -->
+            <div class="form-group">
+              <label for="input_a" class="form-label">
+                <span>개인 절편 상수 a (Interception / Delay)</span>
+                <span class="unit">초 (sec)</span>
+              </label>
+              <div class="input-row">
+                <input type="number" id="input_a" value="0.10" min="0" max="2" step="0.01" aria-label="절편 상수 a" oninput="syncInput('a', this.value)">
+                <input type="range" id="range_a" value="0.10" min="0" max="0.8" step="0.01" aria-label="절편 상수 a 슬라이더" oninput="syncInput('a', this.value)">
+              </div>
+              <div class="formula-explain">※ 운동 개시/신경근 시각 반응 지연 시간 (기본값: 0.10초)</div>
+            </div>
+
+            <!-- Input b -->
+            <div class="form-group">
+              <label for="input_b" class="form-label">
+                <span>개인 기울기 상수 b (Slope / Processing Rate)</span>
+                <span class="unit">초/bit (s/bit)</span>
+              </label>
+              <div class="input-row">
+                <input type="number" id="input_b" value="0.15" min="0.001" max="1" step="0.01" aria-label="기울기 상수 b" oninput="syncInput('b', this.value)">
+                <input type="range" id="range_b" value="0.15" min="0.01" max="0.5" step="0.01" aria-label="기울기 상수 b 슬라이더" oninput="syncInput('b', this.value)">
+              </div>
+              <div class="formula-explain">※ 난이도 1bit 증가 시 추가되는 운동시간 (기본값: 0.15초/bit)</div>
+            </div>
+
+            <!-- Field Training Presets -->
+            <div style="margin-top: 1.5rem;">
+              <div style="font-size:0.85rem; color:var(--text-main); font-weight:700; margin-bottom:0.6rem; display:flex; align-items:center; gap:0.4rem;">
+                <span>🏋️‍♂️</span> 훈련 모드 프리셋 (Field Presets)
+              </div>
+              <div style="display:flex; flex-direction:column; gap:0.5rem;">
+                <button type="button" class="btn-preset-card" onclick="applyPreset(30, 20, 0.15, 0.20)">
+                  <span style="display:block; font-weight:800; color:var(--mint); font-size:0.88rem;">🏥 [초기 재활 모드]</span>
+                  <span style="display:block; font-size:0.75rem; color:var(--text-muted);">하체 부상 복귀 초기 스텝 훈련 (거리 A = 30cm, 폭 W = 20cm)</span>
+                </button>
+                <button type="button" class="btn-preset-card" onclick="applyPreset(100, 15, 0.10, 0.15)">
+                  <span style="display:block; font-weight:800; color:var(--cyan); font-size:0.88rem;">🏃 [일반 피트니스 모드]</span>
+                  <span style="display:block; font-size:0.75rem; color:var(--text-muted);">민첩성 콘 터치 훈련 (거리 A = 100cm, 폭 W = 15cm)</span>
+                </button>
+                <button type="button" class="btn-preset-card" onclick="applyPreset(150, 5, 0.08, 0.12)">
+                  <span style="display:block; font-weight:800; color:var(--warning); font-size:0.88rem;">⚡ [엘리트 퍼포먼스 모드]</span>
+                  <span style="display:block; font-size:0.75rem; color:var(--text-muted);">고정밀 타겟팅/패스 훈련 (거리 A = 150cm, 폭 W = 5cm)</span>
+                </button>
+              </div>
+              <div style="display:flex; gap:0.4rem; margin-top:0.6rem;">
+                <button type="button" class="btn-preset" style="flex:1;" onclick="applyPreset(50, 10, 0.10, 0.15)">🎯 기본 표준값 (50/10)</button>
+                <button type="button" class="btn-preset" style="flex:1;" onclick="applyPreset(40, 8, 0.25, 0.28)">🏥 신경계 재활 (40/8)</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Right: Real-time Output & Analytics -->
+        <div>
+          <!-- Automated Field Coaching Feedback Card -->
+          <div class="card" style="margin-bottom: 1.25rem; border-left: 4px solid var(--mint);">
+            <div class="card-header">
+              <div class="card-title">📋 현장 자동 코칭 피드백 & 훈련 처방</div>
+              <span class="badge-tag" id="coachingLevelBadge" style="background:rgba(0,245,212,0.15); color:var(--mint); font-weight:700;">Level 2: 균형 단계</span>
+            </div>
+            <div style="background: rgba(0, 0, 0, 0.25); padding: 0.9rem 1.1rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+              <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.4rem;">
+                <span style="font-size:1.1rem;">📢</span>
+                <strong id="coachingTitle" style="color:var(--mint); font-size:0.92rem;">[현장 적용 가이드] 속도-정확성 균형 훈련 단계</strong>
+              </div>
+              <p id="coachingDesc" style="color:var(--text-main); font-size:0.85rem; line-height:1.6; margin-bottom:0.75rem;">
+                현재 난이도(ID = 3.32 bits)는 정확도와 속도의 균형이 조화롭게 요구되는 트레이닝 단계입니다.
+              </p>
+              <div class="grid-2col" style="gap:0.6rem; font-size:0.78rem; background:rgba(255,255,255,0.03); padding:0.65rem 0.8rem; border-radius:var(--radius-sm);">
+                <div>🎯 <strong>추천 훈련 목표:</strong> <span id="coachingFocus" style="color:var(--cyan);">속도 및 정밀도 동시 제어</span></div>
+                <div>🔄 <strong>추천 훈련 세트:</strong> <span id="coachingSets" style="color:var(--warning);">3 세트 × 10 회 터치</span></div>
+                <div style="grid-column: span 2;">⚠️ <strong>지도자 주의사항:</strong> <span id="coachingNote" style="color:var(--text-muted);">피로 누적 시 절편시간(a) 지연이 발생하므로 세트 간 60초 휴식을 제공하세요.</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Metric Cards Grid -->
+          <div class="grid-2col" style="margin-bottom: 1.25rem;">
+            <!-- ID Card -->
+            <div class="metric-card">
+              <div class="metric-label">난이도 지수 (Index of Difficulty)</div>
+              <div class="metric-value">
+                <span id="valID">3.32</span><span class="unit-small">bits</span>
+              </div>
+              <div class="metric-desc">공식: ID = log2(2A / W) <span id="valIDEasy" style="color:var(--mint); font-weight:700;">(보통 난이도)</span></div>
+            </div>
+
+            <!-- MT Card -->
+            <div class="metric-card accent-cyan">
+              <div class="metric-label">예상 운동 시간 (Movement Time)</div>
+              <div class="metric-value">
+                <span id="valMT">0.60</span><span class="unit-small">초</span>
+              </div>
+              <div class="metric-desc"><span id="valMTms">598</span> ms <span id="valMTEasy" style="color:var(--cyan); font-weight:700;">(약 0.6초 만에 터치)</span></div>
+            </div>
+
+            <!-- Throughput Card -->
+            <div class="metric-card accent-blue">
+              <div class="metric-label">정보 처리 능력 (Throughput / IP)</div>
+              <div class="metric-value">
+                <span id="valTP">5.55</span><span class="unit-small">bit/초</span>
+              </div>
+              <div class="metric-desc">공식: TP = ID / MT <span id="valTPEasy" style="color:var(--blue-accent); font-weight:700;">(1초당 5.5개 처리)</span></div>
+            </div>
+
+            <!-- Difficulty Ratio Card -->
+            <div class="metric-card accent-yellow">
+              <div class="metric-label">상대적 타겟 비율 (2A / W)</div>
+              <div class="metric-value">
+                <span id="valRatio">10.0</span><span class="unit-small">배</span>
+              </div>
+              <div class="metric-desc">거리 대 폭 비율 (2A/W > 1 조건)</div>
+            </div>
+          </div>
+
+          <!-- Real-Time Target Scale Visualizer Card -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">📐 실시간 타겟 배치 & 운동 궤적 시뮬레이터</div>
+                <div class="card-subtitle">거리 A 및 타겟 크기 W 변경 시 화면 속 시작점과 타겟의 위치 및 원 크기가 즉시 동적 반영됩니다.</div>
+              </div>
+              <div style="display:flex; gap:0.4rem;">
+                <button class="btn-primary" style="padding:0.35rem 0.85rem; font-size:0.78rem;" onclick="saveCurrentSetting()">
+                  📌 현재 설정 기록하기
+                </button>
+                <button class="btn-secondary" style="padding:0.35rem 0.85rem; font-size:0.78rem;" onclick="animateTargetSim()">
+                  ▶️ 동작 재생
+                </button>
+              </div>
+            </div>
+            <div class="visualizer-box">
+              <canvas id="simCanvas" height="170"></canvas>
+            </div>
+          </div>
+
+          <!-- Distance-MT Sensitivity Chart Card -->
+          <div class="card" style="margin-top: 1.25rem;">
+            <div class="card-header">
+              <div>
+                <div class="card-title">📈 거리(A) 변화에 따른 예상 운동시간(MT) 난이도 곡선</div>
+                <div class="card-subtitle">타겟 크기(W = <span id="chartLabelW" style="color:var(--mint); font-weight:700;">10</span>cm) 고정 시 거리 A 변화에 따른 MT 반응 곡선</div>
+              </div>
+            </div>
+            <div class="visualizer-box">
+              <canvas id="amtCanvas" height="210"></canvas>
+            </div>
+            <div style="font-size:0.78rem; color:var(--text-muted); margin-top:0.6rem; text-align:center; background:rgba(0,0,0,0.2); padding:0.5rem; border-radius:var(--radius-sm);">
+              💡 <strong>지도자 & 선수 가이드:</strong> 동일한 타겟 크기(W)에서 거리(A)가 증가함에 따라 난이도(ID)와 운동시간(MT)이 곡선 형태로 증가합니다. (현재 지점: <span id="chartCurrentPoint" style="color:var(--mint); font-weight:700;">A = 50cm, MT = 0.60초</span>)
+            </div>
+          </div>
+
+          <!-- Cumulative Saved Presets & Athlete Comparison Table Card -->
+          <div class="card" style="margin-top: 1.25rem;">
+            <div class="card-header">
+              <div>
+                <div class="card-title">📋 훈련 세트 및 선수별 누적 비교 기록표</div>
+                <div class="card-subtitle">버튼을 눌러 저장한 훈련 설정 및 선수별 난이도/예상 시간을 한눈에 비교합니다.</div>
+              </div>
+              <div style="display:flex; gap:0.4rem;">
+                <button class="btn-secondary" style="padding:0.35rem 0.65rem; font-size:0.75rem;" onclick="exportSavedCSV()">
+                  📥 CSV 저장
+                </button>
+                <button class="btn-danger" style="padding:0.35rem 0.65rem; font-size:0.75rem;" onclick="clearSavedRecords()">
+                  전체 삭제
+                </button>
+              </div>
+            </div>
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>기록 시각</th>
+                    <th>훈련 모드 / 메모</th>
+                    <th>거리 A (cm)</th>
+                    <th>폭 W (cm)</th>
+                    <th>난이도 ID (bit)</th>
+                    <th>예상시간 MT</th>
+                    <th>초당 처리량 TP</th>
+                    <th>작업</th>
+                  </tr>
+                </thead>
+                <tbody id="savedRecordsBody">
+                  <tr>
+                    <td colspan="9" style="text-align:center; color:var(--text-dim); padding:1.5rem;">
+                      아직 저장된 기록이 없습니다. 상단의 <strong>[📌 현재 설정 기록하기]</strong> 버튼을 눌러 기록을 추가하세요.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Math Breakdown -->
+          <div class="formula-card">
+            <div style="font-size:0.85rem; font-weight:700; color:var(--text-main); margin-bottom:0.3rem;">
+              🧮 수학적 단계별 연산 수식
+            </div>
+            <div class="formula-line" id="mathBreakdownID">
+              ID = log2(2 * 50 / 10) = log2(10) = 3.322 bits
+            </div>
+            <div class="formula-line" id="mathBreakdownMT">
+              MT = 0.10 + 0.15 * 3.322 = 0.598 초 (598.3 ms)
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- TAB 2: INTERACTIVE FIELD TAPPING TEST -->
+    <section id="tab-testing" class="tab-content">
+      <div class="card" style="margin-bottom: 1.5rem;">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🎯 실전 Fitts Tapping 테스트 (Field Tapping Task)</div>
+            <div class="card-subtitle">화면 상의 양쪽 타겟을 번갈아 터치/클릭하여 실제 운동시간(MT) 및 오차를 측정합니다.</div>
+          </div>
+          <div style="display:flex; gap:0.5rem;">
+            <button class="btn-secondary" onclick="resetTestSession()">🔄 세션 초기화</button>
+            <button class="btn-primary" onclick="startTestSession()">▶️ 테스트 시작</button>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:1.5rem; flex-wrap:wrap; margin-bottom:1rem; background:rgba(0,0,0,0.2); padding:0.8rem 1.25rem; border-radius:var(--radius-md);">
+          <div><strong>현재 세션 조건:</strong> 거리 A = <span id="testParamA" style="color:var(--mint); font-weight:700;">400</span>px | 폭 W = <span id="testParamW" style="color:var(--mint); font-weight:700;">50</span>px</div>
+          <div>| <strong>진행 상태:</strong> <span id="testTapCount" style="color:var(--cyan); font-weight:700;">0 / 10</span> 회 터치</div>
+          <div>| <strong>최근 MT:</strong> <span id="lastMT" style="color:var(--warning); font-weight:700;">0</span> ms</div>
+        </div>
+
+        <!-- Interactive Stage -->
+        <div id="tapStage" class="tap-stage">
+          <div id="targetLeft" class="tap-target" onclick="handleTargetClick('left', event)">L</div>
+          <div id="targetRight" class="tap-target" onclick="handleTargetClick('right', event)">R</div>
+
+          <div id="tapStartOverlay" class="tap-overlay-msg">
+            <h3 style="color:var(--mint); margin-bottom:0.5rem; font-size:1.3rem;">피츠의 법칙 실전 측정 테스트</h3>
+            <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:1.25rem;">
+              상단의 [▶️ 테스트 시작] 버튼을 누른 후,<br>하이라이트되는 민트색 타겟을 양쪽으로 번갈아 신속하고 정확하게 터치하세요.
+            </p>
+            <button class="btn-primary" onclick="startTestSession()">🚀 테스트 시작하기</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Test Results Log Table -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📝 실측 데이터 기록 및 회귀분석 연동</div>
+          <button class="btn-primary" style="font-size:0.8rem; padding:0.4rem 0.9rem;" onclick="transferDataToAnalytics()">
+            📊 실측 데이터를 회귀분석으로 보내기
+          </button>
+        </div>
+        <div class="table-container">
+          <table id="testResultTable">
+            <thead>
+              <tr>
+                <th>시도 #</th>
+                <th>거리 A (px)</th>
+                <th>폭 W (px)</th>
+                <th>계산된 ID (bit)</th>
+                <th>실측 MT (ms)</th>
+                <th>실측 MT (초)</th>
+                <th>실측 처리량 (bit/초)</th>
+                <th>오차 (Misses)</th>
+              </tr>
+            </thead>
+            <tbody id="testResultBody">
+              <tr>
+                <td colspan="8" style="text-align:center; color:var(--text-dim); padding:2rem;">
+                  아직 진행된 테스트 데이터가 없습니다. 상단에서 테스트를 진행하세요.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- TAB 3: ANALYTICS & REGRESSION REPORT -->
+    <section id="tab-analytics" class="tab-content">
+      <div class="grid-2col" style="margin-bottom: 1.5rem;">
+        <!-- Regression Graph -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">📈 Fitts' Law 선형 회귀분석 그래프</div>
+              <div class="card-subtitle">MT = a + b × ID 선형 모델 피팅</div>
+            </div>
+            <button class="btn-secondary" style="font-size:0.75rem; padding:0.3rem 0.6rem;" onclick="loadSampleData()">
+              📋 샘플 데이터 불러오기
+            </button>
+          </div>
+          <div class="visualizer-box">
+            <canvas id="regressionCanvas" height="260"></canvas>
+          </div>
+          <div id="regressionFormulaText" style="text-align:center; margin-top:0.8rem; font-family:monospace; color:var(--mint); font-weight:700;">
+            추정 수식: MT = 0.000 + 0.000 × ID (R² = 0.000)
+          </div>
+        </div>
+
+        <!-- Calculated Model Coefficients -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🔬 신경근 통제 특성 추정치 (Model Coefficients)</div>
+          </div>
+
+          <div class="grid-2col" style="margin-bottom: 1rem;">
+            <div class="metric-card">
+              <div class="metric-label">추정 절편 a (시각-운동 준비시간)</div>
+              <div class="metric-value"><span id="reg_a">0.00</span><span class="unit-small">초</span></div>
+              <div class="metric-desc">Target ID = 0일 때 기본 지연시간</div>
+            </div>
+            <div class="metric-card accent-cyan">
+              <div class="metric-label">추정 기울기 b (정보처리 수용율)</div>
+              <div class="metric-value"><span id="reg_b">0.00</span><span class="unit-small">초/bit</span></div>
+              <div class="metric-desc">1bit 난이도 증가 당 슬로프</div>
+            </div>
+          </div>
+
+          <div class="grid-2col" style="margin-bottom: 1rem;">
+            <div class="metric-card accent-blue">
+              <div class="metric-label">평균 정보 처리 능력 (IP = 1/b)</div>
+              <div class="metric-value"><span id="reg_ip">0.00</span><span class="unit-small">bit/초</span></div>
+              <div class="metric-desc">Throughput / 모터 용량</div>
+            </div>
+            <div class="metric-card accent-yellow">
+              <div class="metric-label">결정계수 (R² Score)</div>
+              <div class="metric-value"><span id="reg_r2">0.00</span></div>
+              <div class="metric-desc">Fitts 법칙 신뢰도 및 적합도</div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:0.5rem; justify-content:flex-end;">
+            <button class="btn-secondary" onclick="exportDataCSV()">📥 CSV 다운로드</button>
+            <button class="btn-primary" onclick="copyRehabReport()">📋 재활 평가 리포트 복사</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rehab & Sports Evaluation Report Card -->
+      <div class="card" style="margin-bottom: 1.5rem;">
+        <div class="card-header">
+          <div class="card-title">🏥 스포츠 재활 및 운동학적 평가 리포트 (Clinical & Athletic Assessment)</div>
+          <span class="badge-tag" id="reportStatusBadge">분석 대기 중</span>
+        </div>
+
+        <div class="grid-3col">
+          <div class="theory-box" style="border-left-color: var(--mint);">
+            <h3>1. 반응 준비 및 신경근 전달 속도 (상수 a)</h3>
+            <p id="reportAnalysisA">
+              데이터를 입력하거나 실측을 수행하면 상수 a 값(초기 운동 개시 지연시간)에 대한 진단 결과가 여기에 표시됩니다.
+            </p>
+          </div>
+
+          <div class="theory-box" style="border-left-color: var(--cyan);">
+            <h3>2. 운동제어 효율 및 중추신경 처리 능력 (상수 b 및 IP)</h3>
+            <p id="reportAnalysisB">
+              데이터를 입력하거나 실측을 수행하면 상수 b 값(기울기) 및 정보 처리 용량(IP)에 대한 분석이 표시됩니다.
+            </p>
+          </div>
+
+          <div class="theory-box" style="border-left-color: var(--warning);">
+            <h3>3. 속도-정확성 상량 관계 및 현장 트레이닝 지침</h3>
+            <p id="reportAnalysisTradeoff">
+              피선수/재활 환자의 운동 목표(Speed vs Precision) 조절 전략 및 처방 지침이 생성됩니다.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dataset Editor Table -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📑 데이터 세트 편집기 (Dataset Table)</div>
+          <div style="display:flex; gap:0.5rem;">
+            <button class="btn-secondary" style="font-size:0.78rem;" onclick="addEmptyRow()">➕ 행 추가</button>
+            <button class="btn-danger" onclick="clearAnalyticsData()">🗑️ 전체 삭제</button>
+          </div>
+        </div>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>거리 A (cm)</th>
+                <th>폭 W (cm)</th>
+                <th>계산된 ID (bit)</th>
+                <th>운동시간 MT (초)</th>
+                <th>비고 / 상태</th>
+                <th>작업</th>
+              </tr>
+            </thead>
+            <tbody id="analyticsTableBody">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- TAB 4: ACADEMIC GUIDE -->
+    <section id="tab-guide" class="tab-content">
+      <div class="card" style="margin-bottom: 1.5rem;">
+        <div class="card-header">
+          <div class="card-title">📚 피츠의 법칙(Fitts' Law) 운동학습 및 제어 이론 정리</div>
+        </div>
+        <div style="color:var(--text-muted); font-size:0.95rem; line-height:1.8;">
+          <p style="margin-bottom: 1rem;">
+            <strong>피츠의 법칙(Fitts' Law)</strong>은 1954년 폴 피츠(Paul Fitts)가 제창한 인간 운동 행동의 대표적인 수학적 모델로, 인간이 신체 부위를 사용하여 특정 목표(Target)로 이동할 때 소요되는 <strong>운동 시간(Movement Time, MT)</strong>을 목표까지의 거리(A)와 목표의 폭(W)의 함수로 예측합니다.
+          </p>
+
+          <div class="grid-2col" style="margin: 1.5rem 0;">
+            <div class="theory-box" style="margin:0;">
+              <h3>1. 난이도 지수 (Index of Difficulty, ID)</h3>
+              <p style="margin-bottom:0.5rem;">본 프로그램에서 사용되는 Fitts의 원수식:</p>
+              <div class="formula-line">ID = log2(2A / W) (단위: bit)</div>
+              <p style="margin-top:0.5rem;">
+                - A (Target Distance): 출발점에서 목표 중심까지의 거리 (cm)<br>
+                - W (Target Width): 목표의 폭/크기 (cm)<br>
+                - 2A/W 비가 클수록 난이도가 상승하며, 로그 Base 2를 사용하여 정보 이론(Information Theory)의 bit 단위로 산출합니다.
+              </p>
+            </div>
+
+            <div class="theory-box" style="margin:0; border-left-color:var(--cyan);">
+              <h3>2. 예상 운동 시간 (Movement Time, MT)</h3>
+              <p style="margin-bottom:0.5rem;">선형 회귀 방정식 (Linear Regression Equation):</p>
+              <div class="formula-line">MT = a + b * ID (단위: 초, sec)</div>
+              <p style="margin-top:0.5rem;">
+                - a (Intercept): 반응 개시 지연, 근육 수축 준비 등 난이도와 무관한 기본 시간.<br>
+                - b (Slope): 1bit의 난이도가 증가할 때 추가로 소요되는 시간 (초/bit).<br>
+                - 정보 처리 용량(Throughput / IP): IP = 1/b (bits/초)로 계산됩니다.
+              </p>
+            </div>
+          </div>
+
+          <div class="theory-box" style="border-left-color:var(--warning);">
+            <h3>3. 현장 스포츠 재활 및 운동처방 응용 (Rehab & Training Applications)</h3>
+            <ul style="padding-left:1.2rem; margin-top:0.5rem;">
+              <li style="margin-bottom:0.4rem;">
+                <strong>속도-정확성 상량 관계 (Speed-Accuracy Trade-off):</strong> 운동 속도를 높이면 오차가 늘어나며, 정확성을 요구하면 운동시간(MT)이 길어집니다.
+              </li>
+              <li style="margin-bottom:0.4rem;">
+                <strong>재활 경과 평가 Index:</strong> 뇌졸중, 파킨슨병, 신경근 손상 환자의 경우 절편 a가 길어지고 기울기 b가 가팔라집니다. 재활 훈련이 진행될수록 b 감소 및 Throughput(IP) 상승이 관찰됩니다.
+              </li>
+              <li>
+                <strong>엘리트 선수 기량 측정:</strong> 탁구, 농구, 민첩성 종목 선수는 고난이도(ID) 조건에서도 극소의 기울기 b와 높은 IP를 유지합니다.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <p>Fitts-Rehab & Training Pro | 스포츠과학부 운동학습 및 제어 과제 프로젝트</p>
+    <p style="margin-top:0.3rem;">Fitts' Law Math Engine: ID = log2(2A/W), MT = a + b * ID | Single-file Web Application</p>
+  </footer>
+
+  <!-- -------------------------------------------------------------
+       2. JavaScript 핵심 비즈니스 로직 & 수학 연산 엔진
+       ------------------------------------------------------------- -->
+  <script>
+    // --- 전역 애플리케이션 상태 변수 ---
+    let currentTab = 'tab-calculator';
+
+    // Fitts' Law 기본 파라미터 (A: 거리 cm, W: 폭 cm, a: 절편 초, b: 기울기 초/bit)
+    let paramA = 50;
+    let paramW = 10;
+    let param_a = 0.10;
+    let param_b = 0.15;
+
+    // 회귀분석 샘플 데이터 세트
+    let analyticsData = [
+      { id: 1, A: 30, W: 15, mt: 0.32 },
+      { id: 2, A: 40, W: 10, mt: 0.40 },
+      { id: 3, A: 50, W: 10, mt: 0.45 },
+      { id: 4, A: 60, W: 8,  mt: 0.53 },
+      { id: 5, A: 70, W: 5,  mt: 0.65 },
+      { id: 6, A: 80, W: 4,  mt: 0.74 }
+    ];
+
+    // 누적 저장 기록표 배열 (현장 훈련 세트 비교용)
+    let savedRecords = [];
+
+    // 실전 Tapping 측정 상태 변수
+    let testActive = false;
+    let testTapCount = 0;
+    const maxTapsPerSession = 10;
+    let currentNextTarget = 'left';
+    let tapStartTime = 0;
+    let lastTapTime = 0;
+    let currentTrialParamA = 400; // px
+    let currentTrialParamW = 50;  // px
+    let testMissCount = 0;
+    let testResults = [];
+
+    // Web Audio API 사운드 합성기 (외부 파일 없이 자체 주파수음 생성)
+    let audioCtx = null;
+    function playSound(freq, duration, type='sine') {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {
+        // 사운드 미지원 환경 무시
+      }
+    }
+
+    /**
+     * [함수] 탭 네비게이션 전환
+     */
+    function switchTab(tabId) {
+      currentTab = tabId;
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+      event.currentTarget.classList.add('active');
+      const targetContent = document.getElementById(tabId);
+      if (targetContent) {
+        targetContent.classList.add('active');
+      }
+
+      if (tabId === 'tab-calculator') {
+        renderSimCanvas();
+        renderAmtChart();
+        renderSavedRecordsTable();
+      } else if (tabId === 'tab-analytics') {
+        renderAnalyticsTable();
+        updateRegressionAnalysis();
+      }
+    }
+
+    /**
+     * [함수] 슬라이더 및 수치 입력 필드 바인딩 동기화
+     */
+    function syncInput(type, val) {
+      const numVal = parseFloat(val);
+      if (isNaN(numVal)) return;
+
+      if (type === 'A') {
+        paramA = numVal;
+        document.getElementById('inputA').value = numVal;
+        document.getElementById('rangeA').value = numVal;
+      } else if (type === 'W') {
+        paramW = numVal;
+        document.getElementById('inputW').value = numVal;
+        document.getElementById('rangeW').value = numVal;
+      } else if (type === 'a') {
+        param_a = numVal;
+        document.getElementById('input_a').value = numVal;
+        document.getElementById('range_a').value = numVal;
+      } else if (type === 'b') {
+        param_b = numVal;
+        document.getElementById('input_b').value = numVal;
+        document.getElementById('range_b').value = numVal;
+      }
+
+      calculateFitts();
+    }
+
+    /**
+     * [함수] 훈련 모드 현장 프리셋 설정
+     */
+    function applyPreset(A, W, a, b) {
+      paramA = A;
+      paramW = W;
+      param_a = a;
+      param_b = b;
+
+      document.getElementById('inputA').value = A;
+      document.getElementById('rangeA').value = A;
+      document.getElementById('inputW').value = W;
+      document.getElementById('rangeW').value = W;
+      document.getElementById('input_a').value = a;
+      document.getElementById('range_a').value = a;
+      document.getElementById('input_b').value = b;
+      document.getElementById('range_b').value = b;
+
+      calculateFitts();
+    }
+
+    /**
+     * [주요 수학 연산 함수] Fitts' Law 공식에 따라 ID, MT, TP 계산
+     * 공식: ID = log2(2A / W), MT = a + b * ID, TP = ID / MT
+     */
+    function calculateFitts() {
+      const alertBox = document.getElementById('validationBox');
+      const alertMsg = document.getElementById('validationMsg');
+
+      // 예외 검증: W > 0 및 2A/W > 1 (ID가 음수가 되거나 log2(0) 오류 방지)
+      let isValid = true;
+      let errorReason = '';
+
+      if (paramW <= 0) {
+        isValid = false;
+        errorReason = '타겟 폭 W는 0보다 커야 연산이 가능합니다.';
+      } else if ((2 * paramA) / paramW <= 1) {
+        isValid = false;
+        const currentRatio = ((2 * paramA) / paramW).toFixed(2);
+        errorReason = `2A/W 값은 1보다 커야 log2(2A/W) > 0 이 됩니다. (현재 2A/W = ${currentRatio}). 거리 A를 늘리거나 폭 W를 줄여주세요.`;
+      }
+
+      if (!isValid) {
+        alertBox.classList.add('show');
+        alertMsg.innerHTML = errorReason;
+
+        document.getElementById('valID').innerText = '오류';
+        document.getElementById('valMT').innerText = 'N/A';
+        document.getElementById('valMTms').innerText = '---';
+        document.getElementById('valTP').innerText = '---';
+        document.getElementById('valRatio').innerText = ((2 * paramA) / (paramW || 1)).toFixed(2);
+
+        document.getElementById('mathBreakdownID').innerText = `[입력 오류]: ${errorReason}`;
+        document.getElementById('mathBreakdownMT').innerText = `MT 연산 중단됨.`;
+        return;
+      }
+
+      alertBox.classList.remove('show');
+
+      // 1. 난이도 지수 연산: ID = log2(2 * A / W)
+      const ratio = (2 * paramA) / paramW;
+      const ID = Math.log2(ratio);
+
+      // 2. 예상 운동 시간 연산: MT = a + b * ID
+      const MT = param_a + (param_b * ID);
+      const MTms = Math.round(MT * 1000);
+
+      // 3. 정보 처리 용량 연산: TP = ID / MT
+      const TP = ID / (MT > 0 ? MT : 0.001);
+
+      // UI 지표 업데이트
+      document.getElementById('valID').innerText = ID.toFixed(2);
+      document.getElementById('valMT').innerText = MT.toFixed(2);
+      document.getElementById('valMTms').innerText = MTms;
+      document.getElementById('valTP').innerText = TP.toFixed(2);
+      document.getElementById('valRatio').innerText = ratio.toFixed(1);
+
+      // 초등학생도 알아볼 수 있는 친숙한 설명 텍스트 업데이트
+      if (ID < 3.0) {
+        document.getElementById('valIDEasy').innerText = '(쉬운 난이도)';
+      } else if (ID <= 5.0) {
+        document.getElementById('valIDEasy').innerText = '(보통 난이도)';
+      } else {
+        document.getElementById('valIDEasy').innerText = '(어려운 난이도)';
+      }
+      document.getElementById('valMTEasy').innerText = `(약 ${MT.toFixed(2)}초 만에 터치)`;
+      document.getElementById('valTPEasy').innerText = `(1초당 ${TP.toFixed(1)}개 정보 처리)`;
+
+      // 수학적 수식 단계별 대입표 업데이트
+      document.getElementById('mathBreakdownID').innerHTML =
+        `ID = log2(${2} * ${paramA} / ${paramW}) = log2(${ratio.toFixed(2)}) = <strong>${ID.toFixed(3)} bits</strong>`;
+      document.getElementById('mathBreakdownMT').innerHTML =
+        `MT = ${param_a.toFixed(2)} + ${param_b.toFixed(2)} * ${ID.toFixed(3)} = <strong>${MT.toFixed(3)} 초 (${MTms} ms)</strong>`;
+
+      updateCoachingFeedback(ID, ratio);
+      renderSimCanvas();
+      renderAmtChart();
+    }
+
+    /**
+     * [함수] ID 난이도 지수에 따른 현장 코칭 가이드 자동 생성
+     */
+    function updateCoachingFeedback(ID, ratio) {
+      const badge = document.getElementById('coachingLevelBadge');
+      const title = document.getElementById('coachingTitle');
+      const desc = document.getElementById('coachingDesc');
+      const focus = document.getElementById('coachingFocus');
+      const sets = document.getElementById('coachingSets');
+      const note = document.getElementById('coachingNote');
+
+      if (!badge || !title || !desc) return;
+
+      if (ID < 3.0) {
+        badge.innerText = 'Level 1: 속도/기초 복귀 단계';
+        badge.style.background = 'rgba(0, 245, 212, 0.15)';
+        badge.style.color = 'var(--mint)';
+        title.innerHTML = '[현장 적용 가이드] 초기 운동 개시 및 이동 속도 중시 단계';
+        desc.innerHTML = `현재 난이도(ID = <strong>${ID.toFixed(2)} bits</strong>)는 정확도보다 <strong>이동 속도, 동작 신속성 및 운동 개시 반응성</strong>에 집중하는 초기 학습 및 부상 복귀 스텝 훈련 단계에 적합합니다.`;
+        focus.innerText = '동작 개시 반응속도 및 유연성 확보';
+        sets.innerText = '3 세트 × 12~15 회 (부담 적음)';
+        note.innerText = '관절 가동 범위 확보 및 통증 발생 여부를 최우선으로 확인하세요.';
+      } else if (ID <= 5.0) {
+        badge.innerText = 'Level 2: 속도-정확성 균형 단계';
+        badge.style.background = 'rgba(0, 187, 249, 0.15)';
+        badge.style.color = 'var(--cyan)';
+        title.innerHTML = '[현장 적용 가이드] 속도-정확성 상량 관계(Speed-Accuracy Trade-off) 균형 단계';
+        desc.innerHTML = `현재 난이도(ID = <strong>${ID.toFixed(2)} bits</strong>)는 <strong>신속한 이동과 정밀한 목표 도착의 균형</strong>을 도모하는 실전 피트니스 및 민첩성 콘 터치 트레이닝 단계에 적합합니다.`;
+        focus.innerText = '속도 유지 및 타겟 오차 최소화 균형';
+        sets.innerText = '3 세트 × 10 회 터치';
+        note.innerText = '피로 누적 시 절편시간(a) 지연이 발생하므로 세트 간 60초 휴식을 제공하세요.';
+      } else {
+        badge.innerText = 'Level 3: 고난도 정밀 제어 단계';
+        badge.style.background = 'rgba(255, 209, 102, 0.15)';
+        badge.style.color = 'var(--warning)';
+        title.innerHTML = '[현장 적용 가이드] 신경근 고정밀 통제 및 정밀 타겟팅 단계';
+        desc.innerHTML = `현재 난이도(ID = <strong>${ID.toFixed(2)} bits</strong>)는 높은 시각-운동 협응이 요구되는 고난도 정밀 제어 단계입니다. <strong>엘리트 선수의 고정밀 타겟팅 및 패스 훈련</strong>에 적합합니다.`;
+        focus.innerText = '고정밀 타겟팅 및 중추신경계 집중 통제';
+        sets.innerText = '4 세트 × 6~8 회 (집중도 높음)';
+        note.innerText = '타겟 폭이 좁아 오차율이 급증할 수 있으므로 시각 집중 및 근육 미세 조절을 지도하세요.';
+      }
+    }
+
+    /**
+     * [시각화 캔버스 1] 실시간 타겟 배치 및 간격 시뮬레이터 렌더링
+     */
+    function renderSimCanvas(progress = 0) {
+      const canvas = document.getElementById('simCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const width = canvas.width = canvas.parentElement.clientWidth || 600;
+      const height = canvas.height = 170;
+
+      ctx.clearRect(0, 0, width, height);
+
+      // 격자 배경선
+      ctx.strokeStyle = '#1a2647';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < width; x += 40) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, height);
+        ctx.stroke();
+      }
+
+      const centerY = height / 2 - 5;
+
+      // 동적 스케일 매핑 (거리 A: 1~200cm -> 캔버스 픽셀)
+      const minA_val = 1, maxA_val = 200;
+      const minDistPx = 90, maxDistPx = width - 200;
+      const scaledGapPx = minDistPx + ((Math.min(200, Math.max(1, paramA)) - minA_val) / (maxA_val - minA_val)) * (maxDistPx - minDistPx);
+
+      const startX = 75;
+      const endX = startX + scaledGapPx;
+
+      // 타겟 폭 W 동적 매핑 (W: 0.5~50cm -> 픽셀 원 지름)
+      const targetW_px = Math.max(14, Math.min(95, paramW * 2.8));
+
+      // 1. 시작 지점 (Start Circle Pad)
+      ctx.beginPath();
+      ctx.arc(startX, centerY, 24, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(59, 130, 246, 0.25)';
+      ctx.strokeStyle = '#3b82f6';
+      ctx.lineWidth = 2.5;
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 12px Pretendard, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Start', startX, centerY + 4);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = 'bold 11px Pretendard, sans-serif';
+      ctx.fillText('시작 지점', startX, centerY + 42);
+
+      // 2. 거리 A 치수선 및 화살표
+      ctx.strokeStyle = '#00bbf9';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(startX + 24, centerY);
+      ctx.lineTo(endX - targetW_px / 2, centerY);
+      ctx.stroke();
+
+      // 좌우 화살표 머리
+      ctx.fillStyle = '#00bbf9';
+      ctx.beginPath();
+      ctx.moveTo(startX + 24, centerY);
+      ctx.lineTo(startX + 32, centerY - 5);
+      ctx.lineTo(startX + 32, centerY + 5);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(endX - targetW_px / 2, centerY);
+      ctx.lineTo(endX - targetW_px / 2 - 8, centerY - 5);
+      ctx.lineTo(endX - targetW_px / 2 - 8, centerY + 5);
+      ctx.fill();
+
+      // 거리 수치 레이블
+      ctx.fillStyle = '#00bbf9';
+      ctx.font = 'bold 13px Pretendard, sans-serif';
+      ctx.fillText(`거리 A = ${paramA} cm`, (startX + endX) / 2, centerY - 14);
+
+      // 3. 목표 타겟 (Target Circle Pad)
+      ctx.beginPath();
+      ctx.arc(endX, centerY, targetW_px / 2, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(0, 245, 212, 0.25)';
+      ctx.strokeStyle = '#00f5d4';
+      ctx.lineWidth = 3;
+      ctx.shadowColor = 'rgba(0, 245, 212, 0.5)';
+      ctx.shadowBlur = 12;
+      ctx.fill();
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 12px Pretendard, sans-serif';
+      ctx.fillText('Target', endX, centerY + 4);
+
+      ctx.fillStyle = '#00f5d4';
+      ctx.font = 'bold 11px Pretendard, sans-serif';
+      ctx.fillText(`목표 폭 W = ${paramW} cm`, endX, centerY + targetW_px / 2 + 20);
+
+      // 4. 동작 재생 시 포물선 운동 궤적 애니메이션
+      if (progress > 0 && progress < 1) {
+        const currentX = startX + (endX - startX) * progress;
+        const arcY = centerY - Math.sin(progress * Math.PI) * 45;
+
+        ctx.beginPath();
+        ctx.moveTo(startX, centerY);
+        ctx.quadraticCurveTo((startX + endX) / 2, centerY - 75, endX, centerY);
+        ctx.strokeStyle = 'rgba(255, 209, 102, 0.4)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.beginPath();
+        ctx.arc(currentX, arcY, 9, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffd166';
+        ctx.shadowColor = '#ffd166';
+        ctx.shadowBlur = 15;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+    }
+
+    /**
+     * [시각화 캔버스 2] 거리 A 변함에 따른 예상 운동시간 MT 난이도 반응 곡선 차트
+     */
+    function renderAmtChart() {
+      const canvas = document.getElementById('amtCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W_screen = canvas.width = canvas.parentElement.clientWidth || 600;
+      const H_screen = canvas.height = 210;
+
+      ctx.clearRect(0, 0, W_screen, H_screen);
+
+      const labelW = document.getElementById('chartLabelW');
+      if (labelW) labelW.innerText = paramW;
+
+      const padding = 45;
+      const plotW = W_screen - padding * 2;
+      const plotH = H_screen - padding * 2;
+
+      // 격자 배경선
+      ctx.strokeStyle = '#1a2647';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 5; i++) {
+        const yPx = padding + (plotH / 5) * i;
+        ctx.beginPath();
+        ctx.moveTo(padding, yPx);
+        ctx.lineTo(W_screen - padding, yPx);
+        ctx.stroke();
+      }
+
+      // X, Y 축선
+      ctx.strokeStyle = '#23355a';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(padding, padding);
+      ctx.lineTo(padding, H_screen - padding);
+      ctx.lineTo(W_screen - padding, H_screen - padding);
+      ctx.stroke();
+
+      // 축 레이블
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = 'bold 11px Pretendard, sans-serif';
+      ctx.fillText('거리 A (cm)', W_screen - padding - 35, H_screen - 12);
+      ctx.fillText('운동시간 MT (초)', 10, padding - 15);
+
+      const minA = Math.max(1, paramW / 2 + 0.1);
+      const maxA = 200;
+
+      const calcMT = (dist) => {
+        const ratio = (2 * dist) / paramW;
+        if (ratio <= 1) return null;
+        const id = Math.log2(ratio);
+        return param_a + param_b * id;
+      };
+
+      const mtMax = Math.max(1.2, (calcMT(maxA) || 1.0) * 1.15);
+
+      // X축 눈금
+      for (let i = 0; i <= 4; i++) {
+        const aVal = Math.round(minA + ((maxA - minA) / 4) * i);
+        const xPx = padding + ((aVal - minA) / (maxA - minA)) * plotW;
+        ctx.fillText(`${aVal}cm`, xPx - 12, H_screen - padding + 18);
+      }
+
+      // Y축 눈금
+      for (let i = 0; i <= 4; i++) {
+        const mtVal = (mtMax / 4) * i;
+        const yPx = (H_screen - padding) - (mtVal / mtMax) * plotH;
+        ctx.fillText(mtVal.toFixed(2), padding - 35, yPx + 4);
+      }
+
+      // 곡선 그리기
+      ctx.beginPath();
+      let firstPoint = true;
+      for (let aVal = minA; aVal <= maxA; aVal += 1) {
+        const mtVal = calcMT(aVal);
+        if (mtVal === null) continue;
+
+        const xPx = padding + ((aVal - minA) / (maxA - minA)) * plotW;
+        const yPx = (H_screen - padding) - (mtVal / mtMax) * plotH;
+
+        if (firstPoint) {
+          ctx.moveTo(xPx, yPx);
+          firstPoint = false;
+        } else {
+          ctx.lineTo(xPx, yPx);
+        }
+      }
+      ctx.strokeStyle = '#00f5d4';
+      ctx.lineWidth = 3;
+      ctx.shadowColor = 'rgba(0, 245, 212, 0.5)';
+      ctx.shadowBlur = 10;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // 현재 설정 노드 점 표시 (A, MT)
+      const currentRatio = (2 * paramA) / paramW;
+      if (currentRatio > 1) {
+        const currentID = Math.log2(currentRatio);
+        const currentMT = param_a + param_b * currentID;
+
+        const curX = padding + Math.min(1, Math.max(0, (paramA - minA) / (maxA - minA))) * plotW;
+        const curY = (H_screen - padding) - Math.min(1, Math.max(0, currentMT / mtMax)) * plotH;
+
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = '#ffd166';
+        ctx.lineWidth = 1.5;
+
+        ctx.beginPath();
+        ctx.moveTo(curX, H_screen - padding);
+        ctx.lineTo(curX, curY);
+        ctx.lineTo(padding, curY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.beginPath();
+        ctx.arc(curX, curY, 7, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffd166';
+        ctx.shadowColor = '#ffd166';
+        ctx.shadowBlur = 15;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 11px Pretendard, sans-serif';
+        ctx.fillText(`A=${paramA}cm, MT=${currentMT.toFixed(2)}s`, Math.min(W_screen - 140, Math.max(padding + 10, curX - 45)), curY - 12);
+
+        const ptElem = document.getElementById('chartCurrentPoint');
+        if (ptElem) ptElem.innerText = `A = ${paramA}cm, MT = ${currentMT.toFixed(2)}초 (${Math.round(currentMT * 1000)}ms)`;
+      } else {
+        const ptElem = document.getElementById('chartCurrentPoint');
+        if (ptElem) ptElem.innerText = '입력 경고 (2A/W <= 1)';
+      }
+    }
+
+    /**
+     * [함수] 동작 시뮬레이션 애니메이션 실행
+     */
+    let animReq = null;
+    function animateTargetSim() {
+      if (animReq) cancelAnimationFrame(animReq);
+      const ratio = (2 * paramA) / (paramW || 1);
+      if (ratio <= 1 || paramW <= 0) return;
+
+      const MT = param_a + (param_b * Math.log2(ratio));
+      const durationMs = Math.max(300, MT * 1000);
+      let startTime = null;
+
+      function step(timestamp) {
+        if (!startTime) startTime = timestamp;
+        const elapsed = timestamp - startTime;
+        const progress = Math.min(1, elapsed / durationMs);
+
+        renderSimCanvas(progress);
+
+        if (progress < 1) {
+          animReq = requestAnimationFrame(step);
+        } else {
+          playSound(880, 0.1, 'sine');
+          setTimeout(() => renderSimCanvas(0), 400);
+        }
+      }
+
+      animReq = requestAnimationFrame(step);
+    }
+
+    /**
+     * [신규 핵심 기능] 현장 훈련 비교를 위한 현재 파라미터 누적 기록 저장
+     */
+    function saveCurrentSetting() {
+      const ratio = (2 * paramA) / (paramW || 1);
+      if (ratio <= 1 || paramW <= 0) {
+        alert('⚠️ 입력값이 올바르지 않아 기록을 저장할 수 없습니다.');
+        return;
+      }
+
+      const ID = Math.log2(ratio);
+      const MT = param_a + (param_b * ID);
+      const TP = ID / (MT > 0 ? MT : 0.001);
+
+      let modeName = '사용자 지정 설정';
+      if (paramA === 30 && paramW === 20) modeName = '🏥 초기 재활 모드';
+      else if (paramA === 100 && paramW === 15) modeName = '🏃 일반 피트니스 모드';
+      else if (paramA === 150 && paramW === 5) modeName = '⚡ 엘리트 퍼포먼스 모드';
+      else if (paramA === 50 && paramW === 10) modeName = '🎯 기본 표준 모드';
+
+      const now = new Date();
+      const timeStr = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`;
+
+      savedRecords.unshift({
+        id: Date.now(),
+        time: timeStr,
+        mode: modeName,
+        A: paramA,
+        W: paramW,
+        ID: ID,
+        MT: MT,
+        TP: TP
+      });
+
+      renderSavedRecordsTable();
+      playSound(880, 0.12, 'sine');
+    }
+
+    /**
+     * [함수] 누적 비교 기록 표 렌더링
+     */
+    function renderSavedRecordsTable() {
+      const tbody = document.getElementById('savedRecordsBody');
+      if (!tbody) return;
+
+      if (savedRecords.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="9" style="text-align:center; color:var(--text-dim); padding:1.5rem;">
+              아직 저장된 기록이 없습니다. 상단의 <strong>[📌 현재 설정 기록하기]</strong> 버튼을 눌러 기록을 추가하세요.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = savedRecords.map((r, index) => `
+        <tr>
+          <td><strong>#${savedRecords.length - index}</strong></td>
+          <td style="color:var(--text-muted); font-size:0.78rem;">${r.time}</td>
+          <td><span style="color:var(--mint); font-weight:700;">${r.mode}</span></td>
+          <td>${r.A} cm</td>
+          <td>${r.W} cm</td>
+          <td><span style="color:var(--cyan); font-weight:700;">${r.ID.toFixed(2)}</span> bit</td>
+          <td><strong>${r.MT.toFixed(2)}초</strong> (${Math.round(r.MT * 1000)}ms)</td>
+          <td>${r.TP.toFixed(2)} bit/초</td>
+          <td>
+            <button class="btn-danger" style="padding:0.2rem 0.5rem; font-size:0.72rem;" onclick="deleteSavedRecord(${r.id})">삭제</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function deleteSavedRecord(id) {
+      savedRecords = savedRecords.filter(r => r.id !== id);
+      renderSavedRecordsTable();
+    }
+
+    function clearSavedRecords() {
+      if (savedRecords.length === 0) return;
+      if (confirm('저장된 전체 비교 기록을 삭제하시겠습니까?')) {
+        savedRecords = [];
+        renderSavedRecordsTable();
+      }
+    }
+
+    function exportSavedCSV() {
+      if (savedRecords.length === 0) {
+        alert('다운로드할 저장 기록이 없습니다.');
+        return;
+      }
+      let csvContent = "data:text/csv;charset=utf-8,No,Time,Mode,Distance_A_cm,Width_W_cm,ID_bits,MT_sec,Throughput_bits_sec\n";
+      savedRecords.forEach((r, idx) => {
+        csvContent += `${savedRecords.length - idx},${r.time},"${r.mode}",${r.A},${r.W},${r.ID.toFixed(3)},${r.MT.toFixed(3)},${r.TP.toFixed(2)}\n`;
+      });
+
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", "Fitts_Training_Presets_Records.csv");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+
+    // --- TAB 2: 실전 TAPPING 테스트 로직 ---
+    function startTestSession() {
+      testActive = true;
+      testTapCount = 0;
+      testMissCount = 0;
+      currentNextTarget = 'left';
+
+      document.getElementById('tapStartOverlay').style.display = 'none';
+      document.getElementById('testTapCount').innerText = `0 / ${maxTapsPerSession}`;
+      document.getElementById('lastMT').innerText = '0';
+
+      setupTapTargets();
+      highlightNextTarget();
+      playSound(523.25, 0.15, 'sine');
+    }
+
+    function resetTestSession() {
+      testActive = false;
+      testTapCount = 0;
+      document.getElementById('tapStartOverlay').style.display = 'block';
+      document.getElementById('testTapCount').innerText = `0 / ${maxTapsPerSession}`;
+      document.getElementById('lastMT').innerText = '0';
+      document.getElementById('targetLeft').classList.remove('active');
+      document.getElementById('targetRight').classList.remove('active');
+    }
+
+    function setupTapTargets() {
+      const stage = document.getElementById('tapStage');
+      const stageW = stage.clientWidth || 800;
+
+      currentTrialParamW = Math.floor(Math.random() * 40) + 30; // 30 ~ 70 px
+      currentTrialParamA = Math.floor(Math.random() * (stageW - 180)) + 150; // 150 ~ max px
+
+      document.getElementById('testParamA').innerText = currentTrialParamA;
+      document.getElementById('testParamW').innerText = currentTrialParamW;
+
+      const targetL = document.getElementById('targetLeft');
+      const targetR = document.getElementById('targetRight');
+
+      const center = stageW / 2;
+      const halfA = currentTrialParamA / 2;
+
+      targetL.style.width = `${currentTrialParamW}px`;
+      targetL.style.height = `180px`;
+      targetL.style.left = `${center - halfA - currentTrialParamW / 2}px`;
+
+      targetR.style.width = `${currentTrialParamW}px`;
+      targetR.style.height = `180px`;
+      targetR.style.left = `${center + halfA - currentTrialParamW / 2}px`;
+    }
+
+    function highlightNextTarget() {
+      const targetL = document.getElementById('targetLeft');
+      const targetR = document.getElementById('targetRight');
+
+      targetL.classList.remove('active');
+      targetR.classList.remove('active');
+
+      if (currentNextTarget === 'left') {
+        targetL.classList.add('active');
+      } else {
+        targetR.classList.add('active');
+      }
+    }
+
+    function handleTargetClick(side, event) {
+      event.stopPropagation();
+      if (!testActive) return;
+
+      const now = performance.now();
+
+      if (side !== currentNextTarget) {
+        testMissCount++;
+        playSound(150, 0.2, 'sawtooth');
+        return;
+      }
+
+      playSound(660, 0.08, 'sine');
+
+      if (testTapCount === 0) {
+        tapStartTime = now;
+        lastTapTime = now;
+      } else {
+        const deltaMT = now - lastTapTime;
+        document.getElementById('lastMT').innerText = Math.round(deltaMT);
+        lastTapTime = now;
+      }
+
+      testTapCount++;
+      document.getElementById('testTapCount').innerText = `${testTapCount} / ${maxTapsPerSession}`;
+
+      if (testTapCount >= maxTapsPerSession) {
+        const totalTime = now - tapStartTime;
+        const avgMT_ms = totalTime / (maxTapsPerSession - 1);
+        const avgMT_s = avgMT_ms / 1000;
+
+        const ID = Math.log2((2 * currentTrialParamA) / currentTrialParamW);
+        const TP = ID / avgMT_s;
+
+        testResults.unshift({
+          trialNo: testResults.length + 1,
+          A: currentTrialParamA,
+          W: currentTrialParamW,
+          ID: ID,
+          MT_ms: Math.round(avgMT_ms),
+          MT_s: avgMT_s,
+          TP: TP,
+          misses: testMissCount
+        });
+
+        testActive = false;
+        playSound(1046.5, 0.3, 'sine');
+        renderTestResultTable();
+
+        // 초등학생도 한눈에 알아볼 수 있는 간결한 결과 메시지
+        let speedEval = '아주 빠른 반응 속도!';
+        if (avgMT_ms > 600) speedEval = '보통 반응 속도';
+        if (avgMT_ms > 900) speedEval = '신중한 반응 속도';
+
+        document.getElementById('tapStartOverlay').style.display = 'block';
+        document.getElementById('tapStartOverlay').querySelector('h3').innerText = '🎉 측정 완료!';
+        document.getElementById('tapStartOverlay').querySelector('p').innerHTML =
+          `평균 운동 속도: <strong>${Math.round(avgMT_ms)} ms (${avgMT_s.toFixed(2)}초 - ${speedEval})</strong><br>1초당 정보 처리: <strong>${TP.toFixed(1)}개</strong> | 실수: ${testMissCount}회`;
+      } else {
+        currentNextTarget = currentNextTarget === 'left' ? 'right' : 'left';
+        highlightNextTarget();
+      }
+    }
+
+    function renderTestResultTable() {
+      const tbody = document.getElementById('testResultBody');
+      if (testResults.length === 0) return;
+
+      tbody.innerHTML = testResults.map(r => `
+        <tr>
+          <td><strong>#${r.trialNo}</strong></td>
+          <td>${r.A} px</td>
+          <td>${r.W} px</td>
+          <td><span style="color:var(--mint); font-weight:700;">${r.ID.toFixed(2)}</span> bit</td>
+          <td>${r.MT_ms} ms</td>
+          <td>${r.MT_s.toFixed(2)} 초</td>
+          <td><span style="color:var(--cyan); font-weight:700;">${r.TP.toFixed(2)}</span> bit/초</td>
+          <td>${r.misses > 0 ? `<span style="color:var(--danger)">${r.misses}회</span>` : '0회'}</td>
+        </tr>
+      `).join('');
+    }
+
+    function transferDataToAnalytics() {
+      if (testResults.length === 0) {
+        alert('이동할 실측 데이터가 없습니다. 먼저 테스트를 수행하세요.');
+        return;
+      }
+
+      analyticsData = testResults.map((r, idx) => ({
+        id: idx + 1,
+        A: Math.round(r.A / 10),
+        W: Math.round(r.W / 10 * 10) / 10,
+        mt: parseFloat(r.MT_s.toFixed(3))
+      }));
+
+      switchTab('tab-analytics');
+      const tabBtn = document.querySelectorAll('.tab-btn')[2];
+      tabBtn.click();
+    }
+
+
+    // --- TAB 3: 데이터 회귀분석 엔진 (Least-Squares Linear Regression) ---
+    function renderAnalyticsTable() {
+      const tbody = document.getElementById('analyticsTableBody');
+      if (!tbody) return;
+
+      tbody.innerHTML = analyticsData.map((d, i) => {
+        const ratio = (2 * d.A) / d.W;
+        const ID = ratio > 1 ? Math.log2(ratio) : 0;
+        return `
+          <tr>
+            <td><strong>#${i + 1}</strong></td>
+            <td><input type="number" style="width:70px; padding:0.2rem;" value="${d.A}" onchange="updateDataRow(${i}, 'A', this.value)"></td>
+            <td><input type="number" style="width:70px; padding:0.2rem;" value="${d.W}" onchange="updateDataRow(${i}, 'W', this.value)"></td>
+            <td><span style="color:var(--mint); font-weight:700;">${ID.toFixed(2)}</span> bit</td>
+            <td><input type="number" style="width:80px; padding:0.2rem;" step="0.01" value="${d.mt}" onchange="updateDataRow(${i}, 'mt', this.value)"></td>
+            <td>${ratio <= 1 ? '<span style="color:var(--danger)">⚠️ 2A/W <= 1</span>' : '유효'}</td>
+            <td><button class="btn-danger" style="padding:0.2rem 0.5rem;" onclick="removeDataRow(${i})">삭제</button></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updateDataRow(idx, key, val) {
+      analyticsData[idx][key] = parseFloat(val) || 0;
+      updateRegressionAnalysis();
+    }
+
+    function removeDataRow(idx) {
+      analyticsData.splice(idx, 1);
+      renderAnalyticsTable();
+      updateRegressionAnalysis();
+    }
+
+    function addEmptyRow() {
+      const lastA = analyticsData.length ? analyticsData[analyticsData.length - 1].A + 10 : 50;
+      analyticsData.push({ id: Date.now(), A: lastA, W: 10, mt: 0.50 });
+      renderAnalyticsTable();
+      updateRegressionAnalysis();
+    }
+
+    function clearAnalyticsData() {
+      if (confirm('전체 데이터 세트를 삭제하시겠습니까?')) {
+        analyticsData = [];
+        renderAnalyticsTable();
+        updateRegressionAnalysis();
+      }
+    }
+
+    function loadSampleData() {
+      analyticsData = [
+        { id: 1, A: 30, W: 15, mt: 0.32 },
+        { id: 2, A: 40, W: 10, mt: 0.40 },
+        { id: 3, A: 50, W: 10, mt: 0.46 },
+        { id: 4, A: 60, W: 8,  mt: 0.53 },
+        { id: 5, A: 70, W: 5,  mt: 0.65 },
+        { id: 6, A: 80, W: 4,  mt: 0.74 }
+      ];
+      renderAnalyticsTable();
+      updateRegressionAnalysis();
+    }
+
+    /**
+     * [최소자승법 선형 회귀 알고리즘]
+     * MT = a + b * ID 수식의 절편 a와 기울기 b, 결정계수 R^2 추정
+     */
+    function updateRegressionAnalysis() {
+      const validPoints = analyticsData.map(d => {
+        const ratio = (2 * d.A) / (d.W || 0.001);
+        if (ratio <= 1 || d.W <= 0) return null;
+        return { ID: Math.log2(ratio), MT: d.mt };
+      }).filter(p => p !== null);
+
+      const N = validPoints.length;
+      if (N < 2) {
+        document.getElementById('reg_a').innerText = '0.00';
+        document.getElementById('reg_b').innerText = '0.00';
+        document.getElementById('reg_ip').innerText = '0.00';
+        document.getElementById('reg_r2').innerText = '0.00';
+        document.getElementById('regressionFormulaText').innerText = '데이터 포인트가 부족합니다 (최소 2개 이상 필요).';
+        renderRegressionCanvas([], 0, 0);
+        return;
+      }
+
+      let sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0, sumY2 = 0;
+      validPoints.forEach(p => {
+        sumX += p.ID;
+        sumY += p.MT;
+        sumXY += p.ID * p.MT;
+        sumX2 += p.ID * p.ID;
+        sumY2 += p.MT * p.MT;
+      });
+
+      const denominator = (N * sumX2 - sumX * sumX);
+      const slope_b = denominator !== 0 ? (N * sumXY - sumX * sumY) / denominator : 0;
+      const intercept_a = (sumY - slope_b * sumX) / N;
+
+      // 결정계수 R^2 계산
+      const meanX = sumX / N;
+      const meanY = sumY / N;
+      let ssTot = 0, ssRes = 0;
+      validPoints.forEach(p => {
+        const predY = intercept_a + slope_b * p.ID;
+        ssRes += (p.MT - predY) ** 2;
+        ssTot += (p.MT - meanY) ** 2;
+      });
+      const r2 = ssTot !== 0 ? Math.max(0, 1 - (ssRes / ssTot)) : 1;
+      const Throughput = slope_b > 0 ? (1 / slope_b) : 0;
+
+      // 카드 지표 업데이트
+      document.getElementById('reg_a').innerText = intercept_a.toFixed(3);
+      document.getElementById('reg_b').innerText = slope_b.toFixed(3);
+      document.getElementById('reg_ip').innerText = Throughput.toFixed(2);
+      document.getElementById('reg_r2').innerText = r2.toFixed(3);
+
+      document.getElementById('regressionFormulaText').innerHTML =
+        `추정 선형 모델: <strong>MT = ${intercept_a.toFixed(3)} + ${slope_b.toFixed(3)} * ID</strong> (결정계수 R² = ${r2.toFixed(3)})`;
+
+      renderRegressionCanvas(validPoints, intercept_a, slope_b);
+      generateRehabReport(intercept_a, slope_b, Throughput, r2);
+    }
+
+    /**
+     * [선형 회귀 그래프 렌더링]
+     */
+    function renderRegressionCanvas(points, a, b) {
+      const canvas = document.getElementById('regressionCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width = canvas.parentElement.clientWidth || 600;
+      const H = canvas.height = 260;
+
+      ctx.clearRect(0, 0, W, H);
+
+      const padding = 45;
+      const plotW = W - padding * 2;
+      const plotH = H - padding * 2;
+
+      ctx.strokeStyle = '#23355a';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padding, padding);
+      ctx.lineTo(padding, H - padding);
+      ctx.lineTo(W - padding, H - padding);
+      ctx.stroke();
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '11px Pretendard, sans-serif';
+      ctx.fillText('ID (bits)', W - padding - 20, H - 15);
+      ctx.fillText('MT (초)', 10, padding - 15);
+
+      if (points.length === 0) return;
+
+      const maxID = Math.max(6, ...points.map(p => p.ID)) * 1.1;
+      const maxMT = Math.max(1.0, ...points.map(p => p.MT)) * 1.15;
+
+      for (let i = 0; i <= 5; i++) {
+        const xVal = (maxID / 5) * i;
+        const xPx = padding + (xVal / maxID) * plotW;
+        ctx.fillText(xVal.toFixed(1), xPx - 8, H - padding + 18);
+
+        const yVal = (maxMT / 5) * i;
+        const yPx = (H - padding) - (yVal / maxMT) * plotH;
+        ctx.fillText(yVal.toFixed(2), padding - 35, yPx + 4);
+      }
+
+      points.forEach(p => {
+        const px = padding + (p.ID / maxID) * plotW;
+        const py = (H - padding) - (p.MT / maxMT) * plotH;
+
+        ctx.beginPath();
+        ctx.arc(px, py, 6, 0, Math.PI * 2);
+        ctx.fillStyle = '#00f5d4';
+        ctx.shadowColor = '#00f5d4';
+        ctx.shadowBlur = 8;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      });
+
+      const x1 = 0;
+      const y1 = a + b * x1;
+      const x2 = maxID;
+      const y2 = a + b * x2;
+
+      const px1 = padding + (x1 / maxID) * plotW;
+      const py1 = (H - padding) - (y1 / maxMT) * plotH;
+      const px2 = padding + (x2 / maxID) * plotW;
+      const py2 = (H - padding) - (y2 / maxMT) * plotH;
+
+      ctx.strokeStyle = '#00bbf9';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(px1, py1);
+      ctx.lineTo(px2, py2);
+      ctx.stroke();
+    }
+
+    /**
+     * [재활 평가 진단 리포트]
+     */
+    function generateRehabReport(a, b, ip, r2) {
+      const badge = document.getElementById('reportStatusBadge');
+      badge.innerText = '진단 리포트 생성 완료';
+      badge.style.borderColor = 'var(--mint)';
+
+      let reportA = '';
+      if (a < 0.15) {
+        reportA = `<strong>우수:</strong> 반응 개시 절편시간 a = ${a.toFixed(3)}초로 매우 빠릅니다. 시각 지각 반응 및 신경근 자극 준비 단계가 정상급 선수의 반응에 해당합니다.`;
+      } else if (a <= 0.25) {
+        reportA = `<strong>보통:</strong> 절편시간 a = ${a.toFixed(3)}초로 일반 성인 표준 범위(0.15~0.25초) 내에 위치합니다.`;
+      } else {
+        reportA = `<strong>지연/재활 필요:</strong> 절편시간 a = ${a.toFixed(3)}초로 초기 중추신경계 반응 지연이 관찰됩니다. 재활 초기의 시각-운동 협응 및 웜업 훈련이 권장됩니다.`;
+      }
+      document.getElementById('reportAnalysisA').innerHTML = reportA;
+
+      let reportB = '';
+      if (ip >= 6.0) {
+        reportB = `<strong>고효율:</strong> 기울기 b = ${b.toFixed(3)}초/bit, 정보처리용량 IP = ${ip.toFixed(2)} bit/초로 난이도 증가에 따른 운동시간 지연이 적고 뛰어난 운동 통제력을 나타냅니다.`;
+      } else if (ip >= 4.0) {
+        reportB = `<strong>표준:</strong> IP = ${ip.toFixed(2)} bit/초 수준으로 일반적인 제어 성능을 보입니다.`;
+      } else {
+        reportB = `<strong>기능 저하:</strong> IP = ${ip.toFixed(2)} bit/초로 목표 폭이 좁아질 때 운동시간 증가폭이 큽니다. 미세 근육 제어 재활 프로토콜 조율이 요구됩니다.`;
+      }
+      document.getElementById('reportAnalysisB').innerHTML = reportB;
+
+      let reportTradeoff = `
+        - 모델 설명력 (R²): <strong>${(r2 * 100).toFixed(1)}%</strong><br>
+        - 처방 가이드: 타겟 거리(A) 조절을 통한 전신 민첩성 증진 후, 타겟 폭(W)을 단계적으로 좁혀 소근육 정밀 통제 능력(Throughput 상승) 강화를 추천합니다.
+      `;
+      document.getElementById('reportAnalysisTradeoff').innerHTML = reportTradeoff;
+    }
+
+    function exportDataCSV() {
+      let csvContent = "data:text/csv;charset=utf-8,Trial,Distance_A,Width_W,ID_bits,MT_sec\n";
+      analyticsData.forEach((d, i) => {
+        const ratio = (2 * d.A) / d.W;
+        const ID = ratio > 1 ? Math.log2(ratio) : 0;
+        csvContent += `${i+1},${d.A},${d.W},${ID.toFixed(4)},${d.mt}\n`;
+      });
+
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", "Fitts_Rehab_Analysis_Data.csv");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function copyRehabReport() {
+      const a = document.getElementById('reg_a').innerText;
+      const b = document.getElementById('reg_b').innerText;
+      const ip = document.getElementById('reg_ip').innerText;
+      const r2 = document.getElementById('reg_r2').innerText;
+
+      const text = `[Fitts-Rehab & Training Pro 평가 리포트]\n- 절편 a (준비시간): ${a} 초\n- 기울기 b (지연율): ${b} 초/bit\n- 정보 처리 능력 (Throughput): ${ip} bits/sec\n- 결정계수 R²: ${r2}\n- 진단: ${document.getElementById('reportAnalysisA').innerText}`;
+      navigator.clipboard.writeText(text).then(() => {
+        alert('📋 평가 리포트가 클립보드에 복사되었습니다.');
+      });
+    }
+
+    // 문서 로드 완료 시 초기 구동
+    window.addEventListener('DOMContentLoaded', () => {
+      calculateFitts();
+      renderSimCanvas();
+      renderAmtChart();
+      renderSavedRecordsTable();
+      renderAnalyticsTable();
+      updateRegressionAnalysis();
+    });
+
+    // 화면 리사이즈 시 차트 재렌더링
+    window.addEventListener('resize', () => {
+      renderSimCanvas();
+      renderAmtChart();
+      const validPoints = analyticsData.map(d => {
+        const ratio = (2 * d.A) / d.W;
+        return ratio > 1 ? { ID: Math.log2(ratio), MT: d.mt } : null;
+      }).filter(p => p !== null);
+
+      const a = parseFloat(document.getElementById('reg_a').innerText) || 0;
+      const b = parseFloat(document.getElementById('reg_b').innerText) || 0;
+      renderRegressionCanvas(validPoints, a, b);
+    });
+  </script>
+</body>
+</html>
